@@ -5,7 +5,7 @@ import json
 import logging
 
 import xlsxwriter
-from werkzeug.exceptions import InternalServerError
+from werkzeug.exceptions import BadRequest, InternalServerError
 
 from odoo import http
 from odoo.http import content_disposition, request
@@ -37,6 +37,20 @@ class BiExport(http.Controller):
         return request.make_response(content, headers=[
             ("Content-Type", mimetype),
             ("Content-Disposition", content_disposition(f"{name}.{extension}")),
+        ])
+
+    @http.route("/raytech_bi_dashboard/dashboard/export", type="http", auth="user", methods=["GET"])
+    def export_dashboards(self, ids, **_kwargs):
+        """Download the design of dashboards, to import it in another database."""
+        try:
+            dashboards = request.env["raytech.bi.dashboard"].browse([int(item) for item in ids.split(",")])
+        except ValueError as error:
+            raise BadRequest() from error
+        content = json.dumps(dashboards._export_design(), ensure_ascii=False, indent=2)
+        name = dashboards.name if len(dashboards) == 1 else "Dashboards"
+        return request.make_response(content.encode(), headers=[
+            ("Content-Type", "application/json;charset=utf-8"),
+            ("Content-Disposition", content_disposition(f"{name}.json")),
         ])
 
     def _to_csv(self, header, rows):

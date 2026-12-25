@@ -18,6 +18,10 @@
                                 aria-label="Print or save as PDF">
                             <i class="fa fa-print"/>
                         </button>
+                        <button class="btn btn-secondary" t-on-click="exportDesign" title="Export as file, for another database"
+                                aria-label="Export as file, for another database">
+                            <i class="fa fa-share-square-o"/>
+                        </button>
                         <button class="btn btn-secondary" t-on-click="openSettings" title="Settings" aria-label="Settings">
                             <i class="fa fa-cog"/>
                         </button>
