@@ -7,6 +7,7 @@ Build dashboards with 18 widget types from any Odoo model, and filter them at on
 | 17 | [`17.0`](https://github.com/protius19/raytech_bi_dashboard/tree/17.0) |
 | 18 | [`18.0`](https://github.com/protius19/raytech_bi_dashboard/tree/18.0) |
 | 19 | [`19.0`](https://github.com/protius19/raytech_bi_dashboard/tree/19.0) |
+| 20 | [`20.0`](https://github.com/protius19/raytech_bi_dashboard/tree/20.0) |
 
 ![Dashboard](raytech_bi_dashboard/static/description/dashboard.png)
 
