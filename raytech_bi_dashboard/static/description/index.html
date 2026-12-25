@@ -13,7 +13,7 @@
     <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Click to the records</h4><p class="mb-0">Click a bar, a slice, a cell or a number to open the records behind it.</p></div></div>
     <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Download</h4><p class="mb-0">Excel and CSV files, chart images, and the whole dashboard as PDF.</p></div></div>
     <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Access per user and group</h4><p class="mb-0">Share a widget with people, with Odoo groups, or with everyone.</p></div></div>
-    <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Refreshes itself</h4><p class="mb-0">From every minute to every hour, while the dashboard is on screen.</p></div></div>
+    <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Export and import</h4><p class="mb-0">Design a dashboard once, and use it in every database that has this app.</p></div></div>
   </div>
 </section>
 <section class="container mb-5">
@@ -72,6 +72,17 @@
   <img src="print.png" alt="A dashboard on paper" class="img-fluid border rounded shadow-sm mb-4"/>
 </section>
 <section class="container mb-5">
+  <h2 style="color:#0E4A5A; font-weight:600">Design once, use it in every database</h2>
+  <p>Export a dashboard as a file and import it in another database or on another server. Widgets, layout and filters come along. Your data does not.</p>
+  <ul>
+    <li class="mb-2">One file can hold one dashboard or several.</li>
+    <li class="mb-2">Files work between Odoo 17, 18 and 19, as long as the apps and fields the widgets use exist there.</li>
+    <li class="mb-2">Customers, products and other records chosen in the filter of a widget are looked up again by external ID or name.</li>
+    <li class="mb-2">What does not fit the other database is listed after the import, and the rest is ready to use.</li>
+  </ul>
+  <img src="transfer.png" alt="Exporting a dashboard from its menu, and importing the file in another database" class="img-fluid border rounded shadow-sm mb-4"/>
+</section>
+<section class="container mb-5">
   <h2 style="color:#0E4A5A; font-weight:600">You decide who sees each widget</h2>
   <p>A new widget is private to its owner. Share it with selected users, with Odoo groups, or with all BI users. On a shared dashboard, people only see the widgets they have access to.</p>
   <p>Numbers always follow the viewer's own Odoo access rights and record rules. A salesperson who can only read their own orders sees only their own totals.</p>
@@ -109,6 +120,8 @@
     <li class="mb-2">A user with access to a widget can also update it. Only its owner or an administrator can change who has access.</li>
     <li class="mb-2">Any BI user can add or change the filters of a dashboard. What a viewer chooses in a filter changes only their own screen.</li>
     <li class="mb-2">Calendars and text widgets cannot be downloaded. For lists, up to 10,000 records are downloaded.</li>
+    <li class="mb-2">A dashboard can refresh itself, from every minute to every hour, while it is on screen.</li>
+    <li class="mb-2">An exported file leaves out the menu item, the allowed users and widgets you cannot see. Whoever imports it becomes the owner of the new widgets.</li>
     <li class="mb-2">Names of dashboards are visible to every BI user.</li>
     <li class="mb-2">Your data stays on your Odoo server. The app sends nothing to other services.</li>
   </ul>

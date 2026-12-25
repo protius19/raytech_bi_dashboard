@@ -12,6 +12,7 @@
             <form string="Dashboard" js_class="raytech_bi_dashboard_form">
                 <header>
                     <button name="action_open" type="object" string="Open Dashboard" class="btn-primary" invisible="not id"/>
+                    <button name="action_export" type="object" string="Export as File" invisible="not id"/>
                 </header>
                 <field name="active" invisible="1"/>
                 <sheet>
@@ -68,9 +69,13 @@
         <field name="model">raytech.bi.dashboard</field>
         <field name="arch" type="xml">
             <kanban action="action_open" type="object">
+                <header>
+                    <button name="%(action_bi_dashboard_import)d" type="action" string="Import" display="always"/>
+                </header>
                 <templates>
                     <t t-name="kanban-menu">
                         <a role="menuitem" type="edit" class="dropdown-item">Settings</a>
+                        <a role="menuitem" type="object" name="action_export" class="dropdown-item">Export as File</a>
                         <a role="menuitem" type="delete" class="dropdown-item"
                            groups="raytech_bi_dashboard.group_bi_admin">Delete</a>
                     </t>
@@ -91,6 +96,9 @@
         <field name="model">raytech.bi.dashboard</field>
         <field name="arch" type="xml">
             <tree>
+                <header>
+                    <button name="%(action_bi_dashboard_import)d" type="action" string="Import" display="always"/>
+                </header>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="description"/>
