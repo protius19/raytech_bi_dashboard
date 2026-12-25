@@ -1,8 +1,10 @@
 /** @odoo-module **/
 
-import { Component, onWillStart, onWillUpdateProps, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, onWillUpdateProps, useRef, useState } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
+import { browser } from "@web/core/browser/browser";
+import { download } from "@web/core/network/download";
 import { registry } from "@web/core/registry";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
@@ -10,6 +12,10 @@ import { useSortable } from "@web/core/utils/sortable_owl";
 import { Layout } from "@web/search/layout";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
+import { BiFilterPill } from "../filter/filter_bar";
+import { BiFilterDialog } from "../filter/filter_dialog";
+import { hasValue } from "../filter/filter_value";
+import { BiPopover } from "../filter/popover";
 import { BiWidgetView } from "../widget_view/widget_view";
 
 const WIDTHS = [
@@ -26,14 +32,20 @@ const HEIGHTS = [
     ["large", _t("High")],
 ];
 
+const CANVAS_TYPES = ["bar", "line", "area", "combo", "donut", "pie", "polar", "radar", "scatter", "bubble", "gauge"];
+const TICK = 5000;
+
 /** One widget on a dashboard. Loads its own data, so a slow widget does not hold up the others. */
 export class BiWidgetCard extends Component {
     static template = "raytech_bi_dashboard.WidgetCard";
-    static components = { BiWidgetView };
+    static components = { BiPopover, BiWidgetView };
     static props = {
         line: Object,
         editing: Boolean,
         refreshKey: Number,
+        // {filter id: value} of the filters that apply to this widget
+        filters: Object,
+        canExport: Boolean,
         onChange: Function,
         onRemove: Function,
     };
@@ -47,13 +59,15 @@ export class BiWidgetCard extends Component {
         this.heights = HEIGHTS;
         // Not awaited: the dashboard appears first, the numbers follow.
         onWillStart(() => {
-            this.load();
+            this.load(this.props.filters);
         });
         onWillUpdateProps((nextProps) => {
-            if (nextProps.refreshKey !== this.props.refreshKey) {
-                this.load();
+            const filtersChanged = JSON.stringify(nextProps.filters) !== JSON.stringify(this.props.filters);
+            if (filtersChanged || nextProps.refreshKey !== this.props.refreshKey) {
+                this.load(nextProps.filters);
             }
         });
+        this.viewApi = {};
     }
 
     get canToggle() {
@@ -66,15 +80,51 @@ export class BiWidgetCard extends Component {
         return data ? [...(data.measures || []).map((measure) => measure.label), data.row_label].filter(Boolean).join(" · ") : "";
     }
 
-    fetchEvents(dateFrom, dateTo) {
-        return this.orm.silent.call("raytech.bi.widget", "get_events", [[this.props.line.widget_id], dateFrom, dateTo]);
+    get canExportData() {
+        const { data } = this.state;
+        return this.props.canExport && data && !data.error && !["text", "calendar"].includes(data.chart_type);
     }
 
-    async load() {
+    get canExportImage() {
+        const { data, showTable } = this.state;
+        return data && !data.error && !showTable && CANVAS_TYPES.includes(data.chart_type);
+    }
+
+    async exportData(format, close) {
+        close();
+        await download({
+            url: "/raytech_bi_dashboard/export",
+            data: {
+                data: JSON.stringify({ line_id: this.props.line.id, format, filters: this.props.filters }),
+            },
+        });
+    }
+
+    exportImage(close) {
+        close();
+        const image = this.viewApi.getImage?.(this.props.line.name, this.subtitle);
+        if (image) {
+            const link = document.createElement("a");
+            link.href = image;
+            link.download = `${this.props.line.name}.png`;
+            link.click();
+        }
+    }
+
+    fetchEvents(dateFrom, dateTo) {
+        return this.orm.silent.call("raytech.bi.dashboard.line", "get_events", [
+            [this.props.line.id],
+            dateFrom,
+            dateTo,
+            this.props.filters,
+        ]);
+    }
+
+    async load(filters) {
         this.state.loading = true;
         try {
             this.state.data = await this.keepLast.add(
-                this.orm.silent.call("raytech.bi.widget", "get_data", [[this.props.line.widget_id]])
+                this.orm.silent.call("raytech.bi.dashboard.line", "get_data", [[this.props.line.id], filters])
             );
         } catch (error) {
             this.state.data = { error: _t("This widget could not be loaded.") };
@@ -100,7 +150,7 @@ export class BiWidgetCard extends Component {
 
 export class BiDashboard extends Component {
     static template = "raytech_bi_dashboard.Dashboard";
-    static components = { Layout, BiWidgetCard };
+    static components = { Layout, BiFilterPill, BiWidgetCard };
     static props = { ...standardActionServiceProps };
 
     setup() {
@@ -108,13 +158,28 @@ export class BiDashboard extends Component {
         this.action = useService("action");
         this.dialog = useService("dialog");
         this.gridRef = useRef("grid");
-        this.state = useState({ dashboard: null, editing: false, refreshKey: 0 });
+        this.state = useState({
+            dashboard: null,
+            editing: false,
+            refreshKey: 0,
+            filters: {},
+            updatedAt: "",
+            printing: false,
+        });
 
         const { params, context } = this.props.action;
         // A menu item carries the dashboard in its params, the "Open" button in the context.
         this.dashboardId = params?.dashboard_id || Number(context?.active_id) || false;
 
-        onWillStart(() => this.load());
+        onWillStart(async () => {
+            await this.load();
+            this.restoreFilters();
+            this.markUpdated();
+        });
+        onMounted(() => {
+            this.timer = browser.setInterval(() => this.refreshWhenDue(), TICK);
+        });
+        onWillUnmount(() => browser.clearInterval(this.timer));
 
         useSortable({
             enable: () => this.state.editing,
@@ -144,7 +209,116 @@ export class BiDashboard extends Component {
 
     async refresh() {
         await this.load();
+        this.reloadWidgets();
+    }
+
+    reloadWidgets() {
         this.state.refreshKey++;
+        this.markUpdated();
+    }
+
+    markUpdated() {
+        this.lastUpdate = Date.now();
+        this.state.updatedAt = luxon.DateTime.local().toLocaleString(luxon.DateTime.TIME_SIMPLE);
+    }
+
+    /** Automatic refresh. Waits while nobody is looking or while the layout is being changed. */
+    refreshWhenDue() {
+        const minutes = this.state.dashboard?.refresh_interval;
+        if (minutes && !document.hidden && !this.state.editing && Date.now() - this.lastUpdate >= minutes * 60000) {
+            this.reloadWidgets();
+        }
+    }
+
+    /** Lets the browser print the dashboard, or save it as PDF. */
+    async print() {
+        this.state.printing = true; // sets the width of the paper
+        const page = document.createElement("style");
+        page.textContent = "@page { size: landscape; margin: 10mm; }";
+        document.head.append(page);
+        await new Promise((resolve) => browser.setTimeout(resolve, 600)); // the charts follow
+        window.print(); // returns when the user closes the print window
+        page.remove();
+        this.state.printing = false;
+    }
+
+    // ---------------------------------------------------------------------
+    // Filters
+    // ---------------------------------------------------------------------
+
+    get filters() {
+        return this.state.dashboard ? this.state.dashboard.filters : [];
+    }
+
+    get storageKey() {
+        return `raytech_bi_dashboard.filters.${this.state.dashboard.user_id}.${this.dashboardId}`;
+    }
+
+    /** Values chosen earlier in this tab, so that coming back from a list of records keeps them. */
+    restoreFilters() {
+        let stored = {};
+        try {
+            stored = JSON.parse(browser.sessionStorage.getItem(this.storageKey)) || {};
+        } catch {
+            // not readable: use the defaults
+        }
+        for (const filter of this.filters) {
+            this.state.filters[filter.id] = filter.id in stored ? stored[filter.id] : filter.default;
+        }
+    }
+
+    setFilter(filter, value) {
+        this.state.filters[filter.id] = value;
+        browser.sessionStorage.setItem(this.storageKey, JSON.stringify(this.state.filters));
+    }
+
+    get canResetFilters() {
+        return this.filters.some(
+            (filter) => JSON.stringify(this.state.filters[filter.id] || null) !== JSON.stringify(filter.default || null)
+        );
+    }
+
+    resetFilters() {
+        for (const filter of this.filters) {
+            this.setFilter(filter, filter.default);
+        }
+    }
+
+    getLineFilters(line) {
+        const values = {};
+        for (const filter of this.filters) {
+            const value = this.state.filters[filter.id];
+            if (line.id in filter.maps && hasValue(filter.type, value)) {
+                values[filter.id] = value;
+            }
+        }
+        return values;
+    }
+
+    loadOptions(maps, search) {
+        return this.orm.silent.call("raytech.bi.dashboard", "get_filter_options", [[this.dashboardId], maps, search]);
+    }
+
+    editFilter(filter) {
+        this.dialog.add(BiFilterDialog, {
+            filter: filter || null,
+            lines: this.lines,
+            loadOptions: (maps, search) => this.loadOptions(maps, search),
+            onSave: async (vals) => {
+                const id = await this.orm.call("raytech.bi.dashboard", "save_filter", [
+                    [this.dashboardId],
+                    filter ? filter.id : false,
+                    vals,
+                ]);
+                await this.load();
+                this.setFilter({ id }, vals.default_value || null);
+                this.state.refreshKey++;
+            },
+            onRemove: async () => {
+                await this.orm.call("raytech.bi.dashboard", "remove_filter", [[this.dashboardId], filter.id]);
+                await this.load();
+            },
+        });
     }
 
     toggleEditing() {

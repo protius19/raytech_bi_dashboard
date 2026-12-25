@@ -19,6 +19,9 @@ const PREVIEW_FIELDS = [
 const NUMBER_TYPES = ["kpi", "gauge"];
 const UNGROUPED_TYPES = [...NUMBER_TYPES, "list", "calendar", "text"];
 
+/** A many2one is [id, name] or {id, display_name}, depending on the version of Odoo. */
+const getId = (value) => (Array.isArray(value) ? value[0] : value?.id ?? value);
+
 /** Shows the widget as it will look, while its form is being filled in. */
 export class BiWidgetPreview extends Component {
     static template = "raytech_bi_dashboard.WidgetPreview";
@@ -34,12 +37,11 @@ export class BiWidgetPreview extends Component {
         useRecordObserver((record) => {
             const values = {};
             for (const name of PREVIEW_FIELDS) {
-                const value = record.data[name];
-                values[name] = Array.isArray(value) ? value[0] : value;
+                values[name] = getId(record.data[name]);
             }
             values.field_ids = record.data.field_ids.records
                 .filter((line) => line.data.field_id)
-                .map((line) => [0, 0, { field_id: line.data.field_id[0], sequence: line.data.sequence }]);
+                .map((line) => [0, 0, { field_id: getId(line.data.field_id), sequence: line.data.sequence }]);
             const serialized = JSON.stringify(values);
             if (serialized === this.lastValues) {
                 return;

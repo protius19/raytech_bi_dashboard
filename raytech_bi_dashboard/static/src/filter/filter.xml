@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="raytech_bi_dashboard.Popover">
+        <div class="o_bi_popover position-relative d-inline-block" t-ref="root" t-on-keydown="onKeydown">
+            <button type="button" t-att-class="props.buttonClass" t-on-click="toggle" t-att-title="props.title"
+                    t-att-aria-label="props.title" t-att-aria-expanded="state.open ? 'true' : 'false'">
+                <t t-slot="toggler"/>
+            </button>
+            <div t-if="state.open" class="o_bi_popover_panel border rounded shadow p-2" t-ref="panel">
+                <t t-slot="content" close="close"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="raytech_bi_dashboard.FilterPill">
+        <div t-attf-class="o_bi_filter btn-group border rounded {{isActive ? 'o_bi_filter_active' : ''}}">
+            <BiPopover buttonClass="'btn btn-sm text-start'">
+                <t t-set-slot="toggler">
+                    <i t-attf-class="fa {{icon}} me-2 text-muted"/>
+                    <span t-esc="props.filter.name"/>
+                    <strong t-if="isActive" class="ms-2" t-esc="label"/>
+                    <i t-if="props.editing and !isConnected" class="fa fa-exclamation-triangle text-warning ms-2"
+                       title="Not connected to a widget yet"/>
+                    <i class="fa fa-caret-down ms-2 text-muted"/>
+                </t>
+                <t t-set-slot="content" t-slot-scope="panel">
+                    <BiFilterEditor type="props.filter.type" value="props.value" loadOptions="props.loadOptions"
+                        onChange="(value, done) => this.onChange(value, done, panel.close)"/>
+                    <div class="d-flex gap-2 mt-2">
+                        <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.apply(panel.close)">Apply</button>
+                        <button t-if="isActive" type="button" class="btn btn-sm btn-light"
+                                t-on-click="() => this.clear(panel.close)">Clear</button>
+                    </div>
+                </t>
+            </BiPopover>
+            <button t-if="isActive and !props.editing" type="button" class="btn btn-sm text-muted ps-0"
+                    t-on-click="() => props.onApply(null)" title="Clear filter" aria-label="Clear filter">
+                <i class="fa fa-times"/>
+            </button>
+            <button t-if="props.editing" type="button" class="btn btn-sm" t-on-click="() => props.onEdit()"
+                    title="Edit filter" aria-label="Edit filter">
+                <i class="fa fa-pencil"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="raytech_bi_dashboard.FilterEditor">
+        <div class="o_bi_filter_editor">
+            <t t-if="props.type === 'date'">
+                <div class="o_bi_presets">
+                    <button t-foreach="presets" t-as="preset" t-key="preset[0]" type="button"
+                            t-attf-class="btn btn-sm text-start {{state.preset === preset[0] ? 'btn-primary' : 'btn-light'}}"
+                            t-on-click="() => this.choosePreset(preset[0])" t-esc="preset[1]"/>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <label class="flex-grow-1 small text-muted">From
+                        <input type="date" class="form-control form-control-sm" t-att-value="state.from"
+                               t-on-change="(ev) => this.setDate('from', ev.target.value)"/>
+                    </label>
+                    <label class="flex-grow-1 small text-muted">To
+                        <input type="date" class="form-control form-control-sm" t-att-value="state.to"
+                               t-on-change="(ev) => this.setDate('to', ev.target.value)"/>
+                    </label>
+                </div>
+            </t>
+            <t t-else="">
+                <select class="form-select form-select-sm mb-2" aria-label="Condition"
+                        t-on-change="(ev) => this.set('op', ev.target.value)">
+                    <option t-foreach="operators" t-as="operator" t-key="operator[0]" t-att-value="operator[0]"
+                            t-att-selected="operator[0] === state.op" t-esc="operator[1]"/>
+                </select>
+                <div t-if="props.type === 'number'" class="d-flex gap-2 align-items-center">
+                    <input type="number" step="any" class="form-control form-control-sm" aria-label="Value"
+                           t-att-value="state.value" t-on-input="(ev) => this.set('value', ev.target.value)"/>
+                    <t t-if="state.op === 'between'">
+                        <span class="text-muted">and</span>
+                        <input type="number" step="any" class="form-control form-control-sm" aria-label="Second value"
+                               t-att-value="state.value2" t-on-input="(ev) => this.set('value2', ev.target.value)"/>
+                    </t>
+                </div>
+                <t t-elif="isList">
+                    <input type="text" class="form-control form-control-sm" placeholder="Search or type a value"
+                           t-att-value="state.search" t-on-input="(ev) => this.onSearch(ev.target.value)"
+                           t-on-keydown="onSearchKeydown" t-on-focus="() => this.load()"/>
+                    <div class="o_bi_options mt-2">
+                        <label t-foreach="options" t-as="option" t-key="option" class="form-check mb-1">
+                            <input type="checkbox" class="form-check-input" t-att-checked="state.values.includes(option)"
+                                   t-on-change="(ev) => this.toggleOption(option, ev.target.checked)"/>
+                            <span class="form-check-label" t-esc="option"/>
+                        </label>
+                        <div t-if="!options.length" class="text-muted small">
+                            <t t-if="state.loading">Loading...</t>
+                            <t t-else="">Nothing found. Press Enter to use what you typed.</t>
+                        </div>
+                    </div>
+                </t>
+                <input t-else="" type="text" class="form-control form-control-sm" aria-label="Text"
+                       t-att-value="state.text" t-on-input="(ev) => this.set('text', ev.target.value)"/>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="raytech_bi_dashboard.FilterDialog">
+        <Dialog title="title" size="'lg'">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label" for="bi_filter_name">Name</label>
+                    <input id="bi_filter_name" type="text" class="form-control mb-3" placeholder="e.g. Order date"
+                           t-model="state.name"/>
+                    <label class="form-label" for="bi_filter_type">Type</label>
+                    <select id="bi_filter_type" class="form-select mb-3" t-on-change="(ev) => this.setType(ev.target.value)">
+                        <option t-foreach="types" t-as="type" t-key="type[0]" t-att-value="type[0]"
+                                t-att-selected="type[0] === state.type" t-esc="type[1]"/>
+                    </select>
+                    <div class="d-flex justify-content-between">
+                        <span class="form-label">Default value</span>
+                        <a t-if="state.default" href="#" role="button" t-on-click.prevent="() => { state.default = null; state.editorKey = (state.editorKey || 0) + 1; }">Clear</a>
+                    </div>
+                    <BiFilterEditor t-key="state.type + (state.editorKey || 0)" type="state.type" value="state.default"
+                        loadOptions.bind="loadOptions" onChange.bind="onDefaultChange"/>
+                </div>
+                <div class="col-md-7">
+                    <div class="form-label">Field to filter in each widget</div>
+                    <p class="text-muted small">Widgets without a field ignore this filter.</p>
+                    <div t-if="!lines.length" class="text-muted">Add a widget to the dashboard first.</div>
+                    <div t-foreach="lines" t-as="line" t-key="line.id" class="o_bi_map border rounded p-2 mb-2">
+                        <div class="d-flex">
+                            <span class="fw-bold flex-grow-1 text-truncate" t-esc="line.name"/>
+                            <span t-if="!state.maps[line.id]" class="text-muted small text-nowrap">Click below to choose a field</span>
+                        </div>
+                        <ModelFieldSelector resModel="line.model" path="state.maps[line.id] || ''" readonly="false"
+                            allowEmpty="true" filter.bind="acceptField"
+                            update="(path, info) => this.setPath(line, path, info)"/>
+                    </div>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary" t-att-disabled="!canSave" t-on-click="save">Save</button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => props.close()">Discard</button>
+                <button t-if="props.filter" type="button" class="btn btn-secondary ms-auto" t-on-click="remove">Delete Filter</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

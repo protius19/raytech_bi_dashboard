@@ -1,0 +1,46 @@
+.o_bi_popover_panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 1000;
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100vw - 16px);
+    background-color: $o-view-background-color;
+}
+
+.o_bi_filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.o_bi_filter {
+    background-color: $o-view-background-color;
+
+    &.o_bi_filter_active {
+        border-color: $o-action !important;
+    }
+}
+
+.o_bi_filter_editor {
+    width: 100%;
+    min-width: 260px;
+
+    .o_bi_presets {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+    }
+
+    .o_bi_options {
+        max-height: 220px;
+        overflow: auto;
+    }
+}
+
+.o_bi_map .o_model_field_selector {
+    min-height: 1.9rem;
+    border-bottom: 1px solid $border-color;
+    cursor: pointer;
+}

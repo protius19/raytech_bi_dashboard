@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="raytech_bi_dashboard.Dashboard">
-        <div class="o_action o_bi_dashboard">
+        <div t-attf-class="o_action o_bi_dashboard {{state.printing ? 'o_bi_printing' : ''}}">
             <Layout display="{ controlPanel: {} }">
                 <t t-set-slot="layout-buttons">
                     <t t-if="state.dashboard">
                         <button class="btn btn-primary" t-on-click="addWidgets">Add Widget</button>
+                        <button class="btn btn-secondary" t-on-click="() => this.editFilter()">Add Filter</button>
                         <button class="btn btn-secondary" t-on-click="toggleEditing">
                             <t t-if="state.editing">Done</t>
-                            <t t-else="">Edit Layout</t>
+                            <t t-else="">Edit</t>
                         </button>
-                        <button class="btn btn-secondary" t-on-click="refresh">
-                            <i class="fa fa-refresh me-1"/>Refresh
+                        <button class="btn btn-secondary" t-on-click="refresh" title="Refresh" aria-label="Refresh">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                        <button class="btn btn-secondary" t-on-click="print" title="Print or save as PDF"
+                                aria-label="Print or save as PDF">
+                            <i class="fa fa-print"/>
                         </button>
                         <button class="btn btn-secondary" t-on-click="openSettings" title="Settings" aria-label="Settings">
                             <i class="fa fa-cog"/>
@@ -22,7 +27,22 @@
                     Open a dashboard from the Dashboards menu.
                 </div>
                 <t t-else="">
-                    <p t-if="state.dashboard.description" class="px-3 pt-3 mb-0 text-muted" t-esc="state.dashboard.description"/>
+                    <h1 class="o_bi_print_title px-3 pt-3 mb-0" t-esc="state.dashboard.name"/>
+                    <div t-if="state.dashboard.description or state.dashboard.refresh_interval" class="d-flex gap-3 px-3 pt-3 text-muted">
+                        <span class="flex-grow-1" t-esc="state.dashboard.description"/>
+                        <span t-if="state.dashboard.refresh_interval" class="text-nowrap"
+                              title="This dashboard refreshes automatically">
+                            <i class="fa fa-clock-o me-1"/>Updated <t t-esc="state.updatedAt"/>
+                        </span>
+                    </div>
+                    <div t-if="filters.length" class="o_bi_filters px-3 pt-3">
+                        <BiFilterPill t-foreach="filters" t-as="filter" t-key="filter.id" filter="filter"
+                            value="state.filters[filter.id]" editing="state.editing"
+                            onApply="(value) => this.setFilter(filter, value)"
+                            onEdit="() => this.editFilter(filter)"
+                            loadOptions="(search) => this.loadOptions(filter.maps, search)"/>
+                        <button t-if="canResetFilters" type="button" class="btn btn-sm btn-link" t-on-click="resetFilters">Reset</button>
+                    </div>
                     <div t-if="!lines.length" class="p-5 text-center text-muted">
                         <p class="fs-4">There is nothing for you on this dashboard yet</p>
                         <p>Add a widget, or ask its owner to give you access.</p>
@@ -30,6 +50,7 @@
                     <div class="o_bi_grid p-3" t-ref="grid">
                         <t t-foreach="lines" t-as="line" t-key="line.id">
                             <BiWidgetCard line="line" editing="state.editing" refreshKey="state.refreshKey"
+                                filters="getLineFilters(line)" canExport="state.dashboard.can_export"
                                 onChange="(values) => this.changeLine(line, values)"
                                 onRemove="() => this.removeLine(line)"/>
                         </t>
@@ -71,6 +92,21 @@
                             t-att-aria-label="state.showTable ? 'Show chart' : 'Show table'">
                         <i t-attf-class="fa {{state.showTable ? 'fa-bar-chart' : 'fa-table'}}"/>
                     </button>
+                    <BiPopover t-if="canExportData or canExportImage" buttonClass="'btn btn-sm btn-light'" title="'Download'">
+                        <t t-set-slot="toggler"><i class="fa fa-download"/></t>
+                        <t t-set-slot="content" t-slot-scope="panel">
+                            <div class="d-flex flex-column">
+                                <t t-if="canExportData">
+                                    <button type="button" class="btn btn-sm text-start"
+                                            t-on-click="() => this.exportData('xlsx', panel.close)">Excel (.xlsx)</button>
+                                    <button type="button" class="btn btn-sm text-start"
+                                            t-on-click="() => this.exportData('csv', panel.close)">CSV</button>
+                                </t>
+                                <button t-if="canExportImage" type="button" class="btn btn-sm text-start"
+                                        t-on-click="() => this.exportImage(panel.close)">Image (.png)</button>
+                            </div>
+                        </t>
+                    </BiPopover>
                     <button class="btn btn-sm btn-light" t-on-click="openWidget" title="Edit widget" aria-label="Edit widget">
                         <i class="fa fa-pencil"/>
                     </button>
@@ -78,7 +114,7 @@
             </header>
             <div class="o_bi_card_body">
                 <BiWidgetView t-if="state.data" data="state.data" showTable="state.showTable"
-                    fetchEvents.bind="fetchEvents"/>
+                    fetchEvents.bind="fetchEvents" api="viewApi"/>
             </div>
         </section>
     </t>

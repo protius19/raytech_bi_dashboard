@@ -45,3 +45,73 @@
         min-height: 0;
     }
 }
+
+.o_bi_print_title {
+    display: none;
+}
+
+// Fits on a landscape page of A4 and of Letter
+.o_bi_printing {
+    width: 980px;
+}
+
+@media print {
+    // Only while a dashboard is on screen
+    body:has(.o_bi_dashboard) {
+        &,
+        .o_action_manager,
+        .o_bi_dashboard,
+        .o_bi_dashboard .o_content {
+            display: block !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
+
+        .o_main_navbar,
+        .o_control_panel,
+        .o_main_components_container,
+        .o_bi_card header .btn,
+        .o_bi_filter .fa,
+        .o_bi_filters .btn-link {
+            display: none !important;
+        }
+
+        .o_bi_print_title {
+            display: block;
+        }
+
+        .o_bi_card {
+            break-inside: avoid;
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        // Nobody can scroll on paper: show whole tables
+        .o_bi_card:has(table) {
+            height: auto !important;
+
+            * {
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            table {
+                font-size: 11px;
+            }
+        }
+
+        // The width of the paper decides, not the width of the window
+        @each $width in (3, 4, 6, 8, 12) {
+            .o_bi_width_#{$width} {
+                grid-column: span $width;
+            }
+        }
+
+        * {
+            print-color-adjust: exact;
+        }
+    }
+}

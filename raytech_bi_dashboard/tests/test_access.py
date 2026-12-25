@@ -46,6 +46,20 @@ class TestAccess(BiCommon):
         widget.access_type = "all"
         self.assertEqual(other.get_data()["grand_total"], 4)
 
+    def test_share_with_group(self):
+        group = self.env["res.groups"].create({"name": "BI Team", "users": [(4, self.user_b.id)]})
+        widget = self.make(self.user_a)
+        other = widget.with_user(self.user_b)
+        dashboard = self.env["raytech.bi.dashboard"].create({
+            "name": "D", "line_ids": [(0, 0, {"widget_id": widget.id})]})
+        with self.assertRaises(AccessError):
+            other.get_data()
+        widget.group_ids = [(4, group.id)]
+        self.assertEqual(other.get_data()["grand_total"], 4)
+        self.assertEqual(len(dashboard.with_user(self.user_b).get_dashboard()["lines"]), 1)
+        with self.assertRaises(AccessError):
+            other.group_ids = [(5,)]
+
     def test_only_owner_or_admin_changes_access(self):
         widget = self.make(self.user_a, user_ids=[(6, 0, self.user_b.ids)])
         for vals in ({"access_type": "all"}, {"user_ids": [(5,)]}, {"user_id": self.user_b.id}):

@@ -2,11 +2,39 @@
   <div class="row justify-content-center"><div class="col-lg-10 text-center">
     <img src="icon.png" alt="" width="96" height="96" class="mb-3"/>
     <h1 style="color:#0E4A5A; font-weight:700">Build your own dashboards in Odoo</h1>
-    <p class="lead mt-3">Choose any Odoo model, filter it with the domain editor you already know, and show it with one of 18 widget types. No SQL and no code. Free.</p>
+    <p class="lead mt-3">Choose any Odoo model, show it with one of 18 widget types, and filter the whole dashboard at once. No SQL and no code. Free.</p>
   </div></div>
 </section>
 <section class="container mb-5">
-  <img src="dashboard.png" alt="A sales dashboard with key figures, a target gauge, a trend per team, an order funnel, a list of orders and a heatmap" class="img-fluid border rounded shadow-sm"/>
+  <img src="dashboard.png" alt="A sales dashboard with key figures, a target gauge, a trend per team, an order funnel, a list of orders and a heatmap" class="img-fluid border rounded shadow-sm mb-4"/>
+  <div class="row mt-4">
+    <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">18 widget types</h4><p class="mb-0">Charts, key figures, gauges, funnels, pivot tables, heatmaps, lists, calendars and text.</p></div></div>
+    <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Dashboard filters</h4><p class="mb-0">Filter by date, number or text. You choose the field each widget uses.</p></div></div>
+    <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Click to the records</h4><p class="mb-0">Click a bar, a slice, a cell or a number to open the records behind it.</p></div></div>
+    <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Download</h4><p class="mb-0">Excel and CSV files, chart images, and the whole dashboard as PDF.</p></div></div>
+    <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Access per user and group</h4><p class="mb-0">Share a widget with people, with Odoo groups, or with everyone.</p></div></div>
+    <div class="col-md-4 mb-3"><div class="border rounded h-100 p-3"><h4 style="color:#0E4A5A; font-weight:600">Refreshes itself</h4><p class="mb-0">From every minute to every hour, while the dashboard is on screen.</p></div></div>
+  </div>
+</section>
+<section class="container mb-5">
+  <h2 style="color:#0E4A5A; font-weight:600">One filter for the whole dashboard</h2>
+  <p>Add as many filters as you need. A date filter offers ready periods such as last 30 days, this quarter or last year, and a range of your own.</p>
+  <img src="filter_date.png" alt="Date filter with ready periods and a custom range" class="img-fluid border rounded shadow-sm mb-4"/>
+  <p>A text filter lists the values that occur in your data. Pick one or more, or search with contains and starts with. It works on names, statuses, tags and related records such as the country of a customer.</p>
+  <img src="filter_text.png" alt="Text filter with a list of countries" class="img-fluid border rounded shadow-sm mb-4"/>
+  <p>A number filter compares amounts and quantities: at least, at most, or between two values.</p>
+  <img src="filter_number.png" alt="Number filter between two amounts" class="img-fluid border rounded shadow-sm mb-4"/>
+</section>
+<section class="container mb-5">
+  <h2 style="color:#0E4A5A; font-weight:600">Connect each filter to any widget</h2>
+  <p>Widgets often come from different models. For every widget you choose the field that the filter uses: the order date for one, the date of the order behind a product line for another. Widgets without a field ignore the filter.</p>
+  <ul>
+    <li class="mb-2">Follow relations, for example Customer &gt; Country.</li>
+    <li class="mb-2">Widgets on the same model are connected in one go.</li>
+    <li class="mb-2">Give a filter a default value, so the dashboard opens with the right period.</li>
+    <li class="mb-2">Downloads and the records you open follow the filters too.</li>
+  </ul>
+  <img src="filter_map.png" alt="Filter dialog with the field used in each widget" class="img-fluid border rounded shadow-sm mb-4"/>
 </section>
 <section class="container mb-5">
   <h2 style="color:#0E4A5A; font-weight:600">18 widget types</h2>
@@ -20,7 +48,7 @@
     <li class="mb-2">Lists of records, month calendars and text.</li>
   </ul>
   <img src="gallery.png" alt="Dashboard with line, combined, pie, polar area, radar, scatter and bubble charts" class="img-fluid border rounded shadow-sm mb-4"/>
-  <img src="calendar.png" alt="Month calendar of deliveries next to a text widget" class="img-fluid border rounded shadow-sm"/>
+  <img src="calendar.png" alt="Month calendar of deliveries next to a text widget" class="img-fluid border rounded shadow-sm mb-4"/>
 </section>
 <section class="container mb-5">
   <h2 style="color:#0E4A5A; font-weight:600">A widget in a few clicks</h2>
@@ -29,27 +57,42 @@
     <li class="mb-2">Number of records, sum, average, minimum or maximum.</li>
     <li class="mb-2">Group dates by day, week, month, quarter or year. Months without records stay visible in charts sorted by date.</li>
     <li class="mb-2">Split bars, lines, areas and radars into coloured series, or a pivot table into columns.</li>
-    <li class="mb-2">Click a bar, a slice, a cell or a number to open the records behind it.</li>
   </ul>
-  <img src="widget.png" alt="Widget form with data source, grouping and the domain editor" class="img-fluid border rounded shadow-sm"/>
+  <img src="widget.png" alt="Widget form with data source, grouping, the domain editor and a live preview" class="img-fluid border rounded shadow-sm mb-4"/>
+</section>
+<section class="container mb-5">
+  <h2 style="color:#0E4A5A; font-weight:600">From a number to the records</h2>
+  <p>Click a value to see where it comes from. The list opens with exactly the records that were counted.</p>
+  <img src="drill.png" alt="List of the orders behind one cell of a pivot table" class="img-fluid border rounded shadow-sm mb-4"/>
+</section>
+<section class="container mb-5">
+  <h2 style="color:#0E4A5A; font-weight:600">Take the numbers with you</h2>
+  <p>Download one widget as Excel, CSV or image, or print the dashboard and save it as PDF from your browser. Excel and CSV need the standard Odoo right to export data.</p>
+  <img src="export.png" alt="Download menu of a widget with Excel, CSV and image" class="img-fluid border rounded shadow-sm mb-4"/>
+  <img src="print.png" alt="A dashboard on paper" class="img-fluid border rounded shadow-sm mb-4"/>
 </section>
 <section class="container mb-5">
   <h2 style="color:#0E4A5A; font-weight:600">You decide who sees each widget</h2>
-  <p>A new widget is private to its owner. Share it with selected users, or with all BI users. On a shared dashboard, people only see the widgets they have access to.</p>
+  <p>A new widget is private to its owner. Share it with selected users, with Odoo groups, or with all BI users. On a shared dashboard, people only see the widgets they have access to.</p>
   <p>Numbers always follow the viewer's own Odoo access rights and record rules. A salesperson who can only read their own orders sees only their own totals.</p>
-  <img src="access.png" alt="Live preview and the access settings of a widget" class="img-fluid border rounded shadow-sm"/>
+  <img src="access.png" alt="Access settings of a widget with allowed users and groups" class="img-fluid border rounded shadow-sm mb-4"/>
 </section>
 <section class="container mb-5">
   <h2 style="color:#0E4A5A; font-weight:600">Dashboards in the menu</h2>
   <p>Arrange widgets by dragging them and choose their width and height. An administrator can then place the dashboard in any Odoo menu, for example under Sales, or as its own app.</p>
-  <img src="menu.png" alt="Menu settings of a dashboard" class="img-fluid border rounded shadow-sm"/>
+  <img src="menu.png" alt="Menu settings of a dashboard" class="img-fluid border rounded shadow-sm mb-4"/>
+</section>
+<section class="container mb-5">
+  <h2 style="color:#0E4A5A; font-weight:600">Works on your phone</h2>
+  <p>The same dashboards and filters, arranged for a small screen.</p>
+  <img src="mobile.png" alt="Two phones with a dashboard and its date filter" class="img-fluid border rounded shadow-sm mb-4"/>
 </section>
 <section class="container mb-5">
   <h2 style="color:#0E4A5A; font-weight:600">Two roles</h2>
   <table class="table">
     <thead><tr><th></th><th>User</th><th>Administrator</th></tr></thead>
     <tbody>
-      <tr><td>Create and update widgets and dashboards</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Create and update widgets, dashboards and filters</td><td>Yes</td><td>Yes</td></tr>
       <tr><td>Delete widgets and dashboards</td><td>No</td><td>Yes</td></tr>
       <tr><td>See widgets that were not shared with them</td><td>No</td><td>Yes</td></tr>
       <tr><td>Place dashboards in the menu</td><td>No</td><td>Yes</td></tr>
@@ -60,10 +103,12 @@
 <section class="container mb-5">
   <h2 style="color:#0E4A5A; font-weight:600">Good to know</h2>
   <ul>
-    <li class="mb-2">Works with Odoo 17 and needs no other app.</li>
+    <li class="mb-2">Works with Odoo 17 and needs no other app. There is a version for Odoo 17, 18 and 19.</li>
     <li class="mb-2">Only fields stored in the database can be grouped or calculated.</li>
     <li class="mb-2">Amounts in different currencies are added up without conversion.</li>
     <li class="mb-2">A user with access to a widget can also update it. Only its owner or an administrator can change who has access.</li>
+    <li class="mb-2">Any BI user can add or change the filters of a dashboard. What a viewer chooses in a filter changes only their own screen.</li>
+    <li class="mb-2">Calendars and text widgets cannot be downloaded. For lists, up to 10,000 records are downloaded.</li>
     <li class="mb-2">Names of dashboards are visible to every BI user.</li>
     <li class="mb-2">Your data stays on your Odoo server. The app sends nothing to other services.</li>
   </ul>

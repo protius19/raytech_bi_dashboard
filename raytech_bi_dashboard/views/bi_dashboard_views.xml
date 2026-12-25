@@ -21,6 +21,9 @@
                         <h1><field name="name" placeholder="e.g. Sales overview"/></h1>
                         <field name="description" placeholder="What is this dashboard for?"/>
                     </div>
+                    <group>
+                        <field name="refresh_interval"/>
+                    </group>
                     <notebook>
                         <page string="Widgets" name="widgets">
                             <field name="line_ids">
@@ -31,6 +34,16 @@
                                     <field name="height"/>
                                 </tree>
                             </field>
+                        </page>
+                        <page string="Filters" name="filters">
+                            <field name="filter_ids">
+                                <tree create="0" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="filter_type" readonly="1"/>
+                                </tree>
+                            </field>
+                            <p class="text-muted">Open the dashboard to add filters and to connect them to its widgets.</p>
                         </page>
                         <page string="Menu" name="menu" groups="raytech_bi_dashboard.group_bi_admin">
                             <group>

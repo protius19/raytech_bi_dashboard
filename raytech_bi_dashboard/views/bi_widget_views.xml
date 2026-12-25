@@ -109,6 +109,8 @@
                                     <field name="user_ids" widget="many2many_tags_avatar"
                                            options="{'no_create': True}"
                                            invisible="access_type == 'all'" readonly="not can_change_access"/>
+                                    <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"
+                                           invisible="access_type == 'all'" readonly="not can_change_access"/>
                                 </group>
                                 <group>
                                     <field name="user_id" widget="many2one_avatar_user" readonly="1"
@@ -200,7 +202,7 @@
         <field name="view_mode">tree,kanban,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create your first widget</p>
-            <p>Choose a data source, filter it, and show it as a bar chart, a donut or a pivot table.</p>
+            <p>Choose a data source, filter it, and show it as a chart, a number, a table or a calendar.</p>
         </field>
     </record>
 </odoo>

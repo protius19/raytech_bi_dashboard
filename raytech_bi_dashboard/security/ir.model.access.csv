@@ -7,3 +7,5 @@ access_bi_dashboard_line_user,bi.dashboard.line user,model_raytech_bi_dashboard_
 access_ir_model_bi_user,ir.model bi user,base.model_ir_model,group_bi_user,1,0,0,0
 access_ir_model_fields_bi_user,ir.model.fields bi user,base.model_ir_model_fields,group_bi_user,1,0,0,0
 access_bi_widget_field_user,bi.widget.field user,model_raytech_bi_widget_field,group_bi_user,1,1,1,1
+access_bi_dashboard_filter_user,bi.dashboard.filter user,model_raytech_bi_dashboard_filter,group_bi_user,1,1,1,1
+access_bi_dashboard_filter_map_user,bi.dashboard.filter.map user,model_raytech_bi_dashboard_filter_map,group_bi_user,1,1,1,1

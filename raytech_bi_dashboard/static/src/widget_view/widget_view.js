@@ -18,6 +18,7 @@ const PREVIOUS_LABELS = {
     month: _t("than at this point last month"),
     quarter: _t("than at this point last quarter"),
     year: _t("than at this point last year"),
+    custom: _t("than the period before"),
 };
 
 // Eight colours in an order that stays distinguishable for colour-blind readers.
@@ -60,6 +61,8 @@ export class BiWidgetView extends Component {
         data: Object,
         fetchEvents: { type: Function, optional: true },
         showTable: { type: Boolean, optional: true },
+        // Receives getImage(), for the download button of a dashboard
+        api: { type: Object, optional: true },
     };
 
     setup() {
@@ -67,6 +70,9 @@ export class BiWidgetView extends Component {
         this.canvasRef = useRef("canvas");
         this.theme = THEMES[cookie.get("color_scheme") === "dark" ? "dark" : "light"];
         this.chart = null;
+        if (this.props.api) {
+            this.props.api.getImage = (title, subtitle) => this.getImage(title, subtitle);
+        }
         onWillStart(() => loadBundle("web.chartjs_lib"));
         useEffect(
             () => {
@@ -601,6 +607,63 @@ export class BiWidgetView extends Component {
             res_id: resId,
             views: [[false, "form"]],
         });
+    }
+
+    // ---------------------------------------------------------------------
+    // Image
+    // ---------------------------------------------------------------------
+
+    /** The chart with its title and legend as a PNG data URL. */
+    getImage(title, subtitle) {
+        if (!this.chart) {
+            return "";
+        }
+        const { canvas, currentDevicePixelRatio: ratio, width, height } = this.chart;
+        const legend = this.isSlices ? this.data.rows : [];
+        const [margin, head, line] = [20, 56, 22];
+        const legendWidth = legend.length ? 320 : 0;
+        const bodyHeight = Math.max(height + (this.kind === "gauge" ? 30 : 0), legend.length * line);
+        const image = document.createElement("canvas");
+        image.width = (Math.max(width + legendWidth, 360) + 2 * margin) * ratio;
+        image.height = (head + bodyHeight + 2 * margin) * ratio;
+        const context = image.getContext("2d");
+        const font = getComputedStyle(document.body).fontFamily;
+        const write = (text, x, y, { size = 13, weight = 400, align = "left", color = this.theme.text } = {}) => {
+            context.font = `${weight} ${size}px ${font}`;
+            context.textAlign = align;
+            context.fillStyle = color;
+            context.fillText(text, x, y);
+        };
+        const strong = this.theme === THEMES.dark ? "#ffffff" : "#1f2937";
+        context.scale(ratio, ratio);
+        context.textBaseline = "middle";
+        context.fillStyle = this.theme.surface;
+        context.fillRect(0, 0, image.width, image.height);
+        write(title, margin, margin + 10, { size: 18, weight: 600, color: strong });
+        write(subtitle, margin, margin + 32);
+        const top = margin + head;
+        context.drawImage(canvas, margin, top, width, height);
+        const middle = margin + width / 2;
+        if (this.kind === "donut") {
+            write(this.formatTick(this.sliceTotal), middle, top + height / 2 - 6, {
+                size: 20, weight: 600, align: "center", color: strong,
+            });
+            write(this.overallLabel.toString(), middle, top + height / 2 + 14, { size: 11, align: "center" });
+        } else if (this.kind === "gauge") {
+            const { value, target } = this.data;
+            write(this.share(value, target), middle, top + height - 12, {
+                size: 20, weight: 600, align: "center", color: strong,
+            });
+            write(`${this.format(value)} / ${this.format(target)}`, middle, top + height + 16, { align: "center" });
+        }
+        legend.forEach((row, index) => {
+            const y = top + (bodyHeight - legend.length * line) / 2 + (index + 0.5) * line;
+            context.fillStyle = this.color(row, index);
+            context.fillRect(margin + width + 20, y - 5, 10, 10);
+            write(shorten(row.label, 26), margin + width + 38, y, { color: strong });
+            write(this.format(row.total), margin + width + legendWidth, y, { align: "right" });
+        });
+        return image.toDataURL("image/png");
     }
 
     // ---------------------------------------------------------------------

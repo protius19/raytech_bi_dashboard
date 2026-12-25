@@ -9,7 +9,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.osv import expression
-from odoo.tools import date_utils, get_lang
+from odoo.tools import date_utils, format_date, get_lang
 from odoo.tools.safe_eval import datetime as safe_datetime
 from odoo.tools.safe_eval import dateutil as safe_dateutil
 from odoo.tools.safe_eval import safe_eval
@@ -66,12 +66,13 @@ AGGREGATORS = [
 LIST_TYPES = ("char", "text", "integer", "float", "monetary", "boolean", "date", "datetime", "selection",
               "many2one", "many2many", "one2many")
 MAX_EVENTS = 1000
+MAX_EXPORT = 10000
 
 # The chart palette has 8 colours, and colours are never reused for another series.
 CHART_SERIES = 8
 PIVOT_COLUMNS = 50
 MAX_ROWS = 500
-ACCESS_FIELDS = {"access_type", "user_ids", "user_id"}
+ACCESS_FIELDS = {"access_type", "user_ids", "group_ids", "user_id"}
 
 
 class BiWidget(models.Model):
@@ -120,7 +121,6 @@ class BiWidget(models.Model):
     stacked = fields.Boolean(default=True, help="Stack the series on top of each other instead of side by side.")
     horizontal = fields.Boolean(help="Draw the bars from left to right. Easier to read with long names.")
 
-
     # Second and third number: the line of a combined chart, or the position and size of a point
     aggregator2 = fields.Selection(AGGREGATORS, string="Second Calculation", default="count", required=True)
     measure2_id = fields.Many2one("ir.model.fields", string="Of Second Field", ondelete="cascade")
@@ -153,11 +153,14 @@ class BiWidget(models.Model):
 
     # Access
     access_type = fields.Selection(
-        [("selected", "Owner and selected users"), ("all", "All BI users")],
+        [("selected", "Owner and selected users or groups"), ("all", "All BI users")],
         string="Who Can Access", default="selected", required=True)
     user_ids = fields.Many2many(
         "res.users", "raytech_bi_widget_users_rel", "widget_id", "user_id", string="Allowed Users",
         domain=lambda self: self._domain_user_ids())
+    group_ids = fields.Many2many(
+        "res.groups", "raytech_bi_widget_groups_rel", "widget_id", "group_id", string="Allowed Groups",
+        help="Everyone in these groups who has a BI Dashboard role can open and update this widget.")
     can_change_access = fields.Boolean(compute="_compute_can_change_access")
 
     line_ids = fields.One2many("raytech.bi.dashboard.line", "widget_id", string="Dashboards")
@@ -376,14 +379,19 @@ class BiWidget(models.Model):
                 raise AccessError(_("Only the owner or a BI administrator can change who has access to a widget."))
             if vals.get("user_id", self.env.uid) != self.env.uid:
                 raise AccessError(_("Only a BI administrator can change the owner of a widget."))
+        if "model_id" in vals:
+            # Filters of dashboards point at fields of the old data source
+            changed = self.filtered(lambda widget: widget.model_id.id != vals["model_id"])
+            self.env["raytech.bi.dashboard.filter.map"].sudo().search([
+                ("line_id.widget_id", "in", changed.ids)]).unlink()
         return super().write(vals)
 
     def copy(self, default=None):
-        self.ensure_one()
-        default = dict(default or {})
-        default.setdefault("name", _("%s (copy)", self.name))
-        default.setdefault("user_id", self.env.uid)
-        return super().copy(default)
+        copies = self.browse()
+        for widget in self:
+            vals = {"name": _("%s (copy)", widget.name), "user_id": self.env.uid, **(default or {})}
+            copies |= super(BiWidget, widget).copy(vals)
+        return copies
 
     # ------------------------------------------------------------------
     # Data
@@ -447,7 +455,7 @@ class BiWidget(models.Model):
     def _run_or_error(self, method, *args):
         try:
             with self.env.cr.savepoint():
-                return getattr(self, method)(*args)
+                return method(*args) if callable(method) else getattr(self, method)(*args)
         except AccessError:
             return {"error": _("You do not have access to the records behind this widget.")}
         except UserError as error:
@@ -460,13 +468,15 @@ class BiWidget(models.Model):
             _logger.warning("BI widget %s could not be computed", self._origin.id or "(preview)", exc_info=True)
             return {"error": _("This widget could not be computed. Check its filter and fields.")}
 
-    def _get_data(self):
+    def _get_data(self, extra=None):
+        """:param extra: what the filters of a dashboard add, see ``_get_filters`` of a dashboard line"""
         self._validate_configuration()
         if self.chart_type == "text":
             return {"chart_type": "text", "text": self.text_content or ""}
         Model = self.env[self.model_name]
         Model.check_access_rights("read")
-        domain = self._eval_domain()
+        extra = extra or {}
+        domain = expression.AND([self._eval_domain(), extra.get("domain") or []])
         data = {
             "chart_type": self.chart_type,
             "model": self.model_name,
@@ -474,7 +484,7 @@ class BiWidget(models.Model):
             "domain": domain,
         }
         if self.chart_type in NUMBER_TYPES:
-            return {**data, **self._get_number_data(Model, domain)}
+            return {**data, **self._get_number_data(Model, domain, extra.get("dates"))}
         if self.chart_type == "list":
             return {**data, **self._get_list_data(Model, domain)}
         if self.chart_type == "calendar":
@@ -563,7 +573,7 @@ class BiWidget(models.Model):
 
     # Number and gauge
 
-    def _get_number_data(self, Model, domain):
+    def _get_number_data(self, Model, domain, dates=None):
         periods = dict(self._fields["period"]._description_selection(self.env))
         data = {
             "measures": [self._describe_measure(Model, self.aggregator, self.measure_id)],
@@ -573,11 +583,16 @@ class BiWidget(models.Model):
             "higher_is_better": self.higher_is_better,
             "previous": False,
         }
-        if self.period:
+        if dates or self.period:
             base_domain = domain
-            current, previous = self._get_period_domains()
+            if dates:  # the date filter of the dashboard takes the place of the widget's own period
+                current, previous = self._get_range_domains(dates)
+                data["period"] = "custom"
+                data["period_label"] = self._describe_dates(dates)
+            else:
+                current, previous = self._get_period_domains()
             domain = expression.AND([domain, current])
-            if self.chart_type == "kpi":
+            if self.chart_type == "kpi" and previous:
                 before = expression.AND([base_domain, previous])
                 data["previous"] = {"value": self._read_groups(Model, before, [])[0]["value"]}
         data["domain"] = domain
@@ -608,6 +623,37 @@ class BiWidget(models.Model):
             [(name, ">=", to_string(previous_start)), (name, "<", to_string(previous_end))],
         )
 
+    def _get_range_domains(self, dates):
+        """Domains of a chosen range of days, and of the range before it (None when there is nothing to compare)."""
+        name, ttype = self.date_id.name, self.date_id.ttype
+        first, last, step = dates["first"], dates["last"], dates["step"]
+        current = self._get_dates_domain(name, ttype, first, last)
+        today = fields.Date.context_today(self)
+        if not first or not last or first > today:
+            return current, None
+        previous_first, previous_last = first - step, first - relativedelta(days=1)
+        if last > today:  # still running: compare with the same number of days
+            previous_last = min(previous_last, previous_first + (today - first))
+        return current, self._get_dates_domain(name, ttype, previous_first, previous_last)
+
+    def _describe_dates(self, dates):
+        first, last = (format_date(self.env, dates[key]) if dates[key] else "" for key in ("first", "last"))
+        return first if first == last else f"{first} – {last}"
+
+    @api.model
+    def _get_dates_domain(self, path, ttype, first, last):
+        """Domain for the days from ``first`` up to and including ``last``, both optional."""
+        def bound(day):
+            return fields.Datetime.to_string(self._local_midnight(day)) if ttype == "datetime" \
+                else fields.Date.to_string(day)
+
+        domain = []
+        if first:
+            domain.append((path, ">=", bound(first)))
+        if last:
+            domain.append((path, "<", bound(last + relativedelta(days=1))))
+        return expression.normalize_domain(domain)
+
     def _local_midnight(self, day):
         """UTC time at which a day starts for the current user."""
         tz = pytz.timezone(self.env.context.get("tz") or self.env.user.tz or "UTC")
@@ -615,11 +661,11 @@ class BiWidget(models.Model):
 
     # List and calendar
 
-    def _get_list_data(self, Model, domain):
+    def _get_list_data(self, Model, domain, maximum=None):
         order = None
         if self.order_id:
             order = f"{self.order_id.name} {'desc nulls last' if self.order_desc else 'asc'}, id"
-        limit = min(max(self.row_limit, 1), MAX_ROWS)
+        limit = maximum or min(max(self.row_limit, 1), MAX_ROWS)
         records = Model.search(domain, order=order, limit=limit + 1)
         more = len(records) > limit
         records = records[:limit]
@@ -647,7 +693,7 @@ class BiWidget(models.Model):
             result.append(values)
         return {"list_columns": columns, "records": result, "more_records": more}
 
-    def _get_events(self, date_from, date_to):
+    def _get_events(self, date_from, date_to, extra=None):
         self._validate_configuration()
         Model = self.env[self.model_name]
         first, last = fields.Date.to_date(date_from), fields.Date.to_date(date_to)
@@ -662,7 +708,7 @@ class BiWidget(models.Model):
             overlaps = [(start.name, "<", bound(start, last)), (end.name, ">=", bound(end, first))]
             in_range = expression.OR([in_range, overlaps])
         records = Model.search(
-            expression.AND([self._eval_domain(), in_range]), order=f"{start.name}, id", limit=MAX_EVENTS + 1)
+            expression.AND([self._eval_domain(), (extra or {}).get("domain") or [], in_range]), order=f"{start.name}, id", limit=MAX_EVENTS + 1)
         to_string = {"date": fields.Date.to_string, "datetime": fields.Datetime.to_string}
         return {
             "more": len(records) > MAX_EVENTS,
@@ -675,6 +721,59 @@ class BiWidget(models.Model):
                 "end": to_string[end.ttype](record[end.name]) if end and record[end.name] else False,
             } for record in records[:MAX_EVENTS]],
         }
+
+    # Export
+
+    def _get_table(self, extra=None):
+        """The data of the widget as a plain table.
+
+        :return: (labels of the columns, rows); a cell is a text, a number, a date, a datetime or None
+        """
+        if self.chart_type in ("text", "calendar"):
+            raise UserError(_("This type of widget has no table to export."))
+        if self.chart_type == "list":
+            self._validate_configuration()
+            Model = self.env[self.model_name]
+            Model.check_access_rights("read")
+            domain = expression.AND([self._eval_domain(), (extra or {}).get("domain") or []])
+            data = self._get_list_data(Model, domain, maximum=MAX_EXPORT)
+            columns = data["list_columns"]
+            rows = [[self._get_cell(column, record[column["name"]]) for column in columns]
+                    for record in data["records"]]
+            if data["more_records"]:
+                rows.append([_("Only the first %s records are exported.", MAX_EXPORT)])
+            return [column["label"] for column in columns], rows
+        data = self._get_data(extra)
+        labels = [measure["label"] for measure in data["measures"]]
+        if self.chart_type in NUMBER_TYPES:
+            row = [data["value"]]
+            if data["previous"]:
+                labels.append(_("Previous period"))
+                row.append(data["previous"]["value"])
+            if self.chart_type == "gauge":
+                labels.append(_("Target"))
+                row.append(data["target"])
+            return labels, [row]
+        if data["columns"]:
+            header = [data["row_label"], *(column["label"] for column in data["columns"]), _("Total")]
+            return header, [
+                [row["label"], *cells, row["total"]] for row, cells in zip(data["rows"], data["cells"])]
+        return [data["row_label"], *labels], [
+            [row["label"], row["total"], *row.get("extra", [])] for row in data["rows"]]
+
+    def _get_cell(self, column, value):
+        """One value of a list as text, number or date."""
+        if column["type"] == "boolean":
+            return _("Yes") if value else _("No")
+        if value is False or value is None:
+            return None
+        if column["type"] == "many2one":
+            return value[1]
+        if column["type"] == "selection":
+            return column["selection"].get(value, value)
+        if column["type"] == "datetime":
+            return fields.Datetime.context_timestamp(self, value).replace(tzinfo=None)
+        return value
 
     # Descriptions
 
