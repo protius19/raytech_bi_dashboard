@@ -17,7 +17,7 @@ class TestExport(BiCommon, HttpCase):
             "name": "D", "line_ids": [(0, 0, {"widget_id": widget.id})]}).line_ids
 
     def allow(self, user):
-        self.env.ref("base.group_allow_export").write({"users": [(4, user.id)]})
+        self.env.ref("base.group_allow_export").write({"user_ids": [(4, user.id)]})
 
     def test_tables(self):
         _name, header, rows = self.line(chart_type="combo", aggregator2="sum",

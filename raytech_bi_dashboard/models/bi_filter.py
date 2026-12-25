@@ -2,8 +2,9 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.osv import expression
 from odoo.tools import date_utils, get_lang
+
+from . import domain_utils
 
 MAX_OPTIONS = 100
 
@@ -144,7 +145,7 @@ class BiDashboardFilter(models.Model):
             if value["op"] != "between":
                 return [(path, value["op"], value["value"])]
             bounds = ((">=", value["value"]), ("<=", value["value2"]))
-            return expression.normalize_domain([(path, op, number) for op, number in bounds if number is not None])
+            return domain_utils.normalize_domain([(path, op, number) for op, number in bounds if number is not None])
         return self._get_text_domain(Model, field, path, value)
 
     @api.model
@@ -158,7 +159,7 @@ class BiDashboardFilter(models.Model):
                 keys = [key for key, _label in self._get_labels(Model, field) if key not in keys]
             if field.type == "boolean":
                 # One condition per value, because a checkbox that was never set counts as No
-                return expression.OR([[(path, "=", key)] for key in keys]) if keys else expression.FALSE_DOMAIN
+                return domain_utils.OR([[(path, "=", key)] for key in keys]) if keys else domain_utils.FALSE_DOMAIN
             if negative:
                 keys.append(False)  # records without a value do not have the unwanted one either
             return [(path, "in", keys)]
@@ -224,9 +225,9 @@ class BiDashboardFilter(models.Model):
                 return [item[1] for item in self.env[field.comodel_name].name_search(search, limit=MAX_OPTIONS)]
             domain = [(field.name, "!=", False)]
             if Model._name == widget.model_name:
-                domain = expression.AND([domain, widget._eval_domain()])
+                domain = domain_utils.AND([domain, widget._eval_domain()])
             if search:
-                domain = expression.AND([domain, [(field.name, "ilike", search)]])
+                domain = domain_utils.AND([domain, [(field.name, "ilike", search)]])
             record = self.env["ir.model.fields"].sudo()._get(Model._name, field.name)
             groups = widget._read_groups(
                 Model, domain, [(record, None)], order=field.name, limit=MAX_OPTIONS,
@@ -247,9 +248,10 @@ class BiDashboardFilterMap(models.Model):
         "raytech.bi.dashboard.line", string="Widget", required=True, ondelete="cascade", index=True)
     field_path = fields.Char(string="Field", required=True, help="For example partner_id.country_id")
 
-    _sql_constraints = [
-        ("line_once", "UNIQUE(filter_id, line_id)", "A filter can use only one field of each widget."),
-    ]
+    _line_once = models.Constraint(
+        "UNIQUE(filter_id, line_id)",
+        "A filter can use only one field of each widget.",
+    )
 
     @api.constrains("filter_id", "line_id", "field_path")
     def _check_field_path(self):

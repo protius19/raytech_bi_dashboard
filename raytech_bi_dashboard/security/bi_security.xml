@@ -5,17 +5,22 @@
         <field name="sequence">50</field>
     </record>
 
+    <record id="privilege_bi" model="res.groups.privilege">
+        <field name="name">BI Dashboard</field>
+        <field name="category_id" ref="module_category_bi"/>
+    </record>
+
     <record id="group_bi_user" model="res.groups">
         <field name="name">User</field>
-        <field name="category_id" ref="module_category_bi"/>
+        <field name="privilege_id" ref="privilege_bi"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="comment">Creates and updates widgets and dashboards, but cannot delete them.</field>
     </record>
     <record id="group_bi_admin" model="res.groups">
         <field name="name">Administrator</field>
-        <field name="category_id" ref="module_category_bi"/>
+        <field name="privilege_id" ref="privilege_bi"/>
         <field name="implied_ids" eval="[(4, ref('group_bi_user'))]"/>
-        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         <field name="comment">Sees every widget, deletes widgets and dashboards, and adds dashboards to the menu.</field>
     </record>
 
@@ -23,7 +28,7 @@
         <field name="name">BI widget: owner, allowed users and groups, or shared with all</field>
         <field name="model_id" ref="model_raytech_bi_widget"/>
         <field name="groups" eval="[(4, ref('group_bi_user'))]"/>
-        <field name="domain_force">['|', '|', '|', ('user_id', '=', user.id), ('user_ids', 'in', [user.id]), ('group_ids', 'in', user.groups_id.ids), ('access_type', '=', 'all')]</field>
+        <field name="domain_force">['|', '|', '|', ('user_id', '=', user.id), ('user_ids', 'in', [user.id]), ('group_ids', 'in', user.all_group_ids.ids), ('access_type', '=', 'all')]</field>
     </record>
     <record id="rule_bi_widget_admin" model="ir.rule">
         <field name="name">BI widget: administrators see all</field>
@@ -35,7 +40,7 @@
         <field name="name">BI dashboard line: only accessible widgets</field>
         <field name="model_id" ref="model_raytech_bi_dashboard_line"/>
         <field name="groups" eval="[(4, ref('group_bi_user'))]"/>
-        <field name="domain_force">['|', '|', '|', ('widget_id.user_id', '=', user.id), ('widget_id.user_ids', 'in', [user.id]), ('widget_id.group_ids', 'in', user.groups_id.ids), ('widget_id.access_type', '=', 'all')]</field>
+        <field name="domain_force">['|', '|', '|', ('widget_id.user_id', '=', user.id), ('widget_id.user_ids', 'in', [user.id]), ('widget_id.group_ids', 'in', user.all_group_ids.ids), ('widget_id.access_type', '=', 'all')]</field>
     </record>
     <record id="rule_bi_dashboard_line_admin" model="ir.rule">
         <field name="name">BI dashboard line: administrators see all</field>
@@ -47,7 +52,7 @@
         <field name="name">BI widget column: only accessible widgets</field>
         <field name="model_id" ref="model_raytech_bi_widget_field"/>
         <field name="groups" eval="[(4, ref('group_bi_user'))]"/>
-        <field name="domain_force">['|', '|', '|', ('widget_id.user_id', '=', user.id), ('widget_id.user_ids', 'in', [user.id]), ('widget_id.group_ids', 'in', user.groups_id.ids), ('widget_id.access_type', '=', 'all')]</field>
+        <field name="domain_force">['|', '|', '|', ('widget_id.user_id', '=', user.id), ('widget_id.user_ids', 'in', [user.id]), ('widget_id.group_ids', 'in', user.all_group_ids.ids), ('widget_id.access_type', '=', 'all')]</field>
     </record>
     <record id="rule_bi_widget_field_admin" model="ir.rule">
         <field name="name">BI widget column: administrators see all</field>
@@ -59,7 +64,7 @@
         <field name="name">BI dashboard filter: only accessible widgets</field>
         <field name="model_id" ref="model_raytech_bi_dashboard_filter_map"/>
         <field name="groups" eval="[(4, ref('group_bi_user'))]"/>
-        <field name="domain_force">['|', '|', '|', ('line_id.widget_id.user_id', '=', user.id), ('line_id.widget_id.user_ids', 'in', [user.id]), ('line_id.widget_id.group_ids', 'in', user.groups_id.ids), ('line_id.widget_id.access_type', '=', 'all')]</field>
+        <field name="domain_force">['|', '|', '|', ('line_id.widget_id.user_id', '=', user.id), ('line_id.widget_id.user_ids', 'in', [user.id]), ('line_id.widget_id.group_ids', 'in', user.all_group_ids.ids), ('line_id.widget_id.access_type', '=', 'all')]</field>
     </record>
     <record id="rule_bi_dashboard_filter_map_admin" model="ir.rule">
         <field name="name">BI dashboard filter: administrators see all</field>

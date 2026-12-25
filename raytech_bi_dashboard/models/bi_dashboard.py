@@ -1,7 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.osv import expression
 
+from . import domain_utils
 from .bi_filter import MAX_OPTIONS
 
 MENU_FIELDS = {"show_in_menu", "menu_name", "menu_parent_id", "menu_sequence"}
@@ -117,7 +117,7 @@ class BiDashboard(models.Model):
                 "sequence": dashboard.menu_sequence,
                 "active": dashboard.active,
                 "action": f"ir.actions.client,{dashboard.action_id.id}",
-                "groups_id": [(6, 0, self.env.ref("raytech_bi_dashboard.group_bi_user").ids)],
+                "group_ids": [(6, 0, self.env.ref("raytech_bi_dashboard.group_bi_user").ids)],
                 "web_icon": False if parent else "raytech_bi_dashboard,static/description/icon.png",
             }
             if dashboard.menu_id:
@@ -252,9 +252,10 @@ class BiDashboardLine(models.Model):
         [("tiny", "Very low"), ("small", "Low"), ("medium", "Medium"), ("large", "High")],
         default="medium", required=True)
 
-    _sql_constraints = [
-        ("widget_once", "UNIQUE(dashboard_id, widget_id)", "This widget is already on the dashboard."),
-    ]
+    _widget_once = models.Constraint(
+        "UNIQUE(dashboard_id, widget_id)",
+        "This widget is already on the dashboard.",
+    )
 
     # ------------------------------------------------------------------
     # Data, with the filters of the dashboard
@@ -307,5 +308,5 @@ class BiDashboardLine(models.Model):
                 result["dates"] = item._get_dates(value)
                 continue
             domains.append(item._get_domain(widget.model_name, link.field_path, value))
-        result["domain"] = expression.AND(domains) if domains else []
+        result["domain"] = domain_utils.AND(domains) if domains else []
         return result

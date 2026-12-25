@@ -8,12 +8,13 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.osv import expression
 from odoo.tools import date_utils, format_date, get_lang
 from odoo.tools.safe_eval import datetime as safe_datetime
 from odoo.tools.safe_eval import dateutil as safe_dateutil
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools.safe_eval import time as safe_time
+
+from . import domain_utils
 
 _logger = logging.getLogger(__name__)
 
@@ -174,15 +175,15 @@ class BiWidget(models.Model):
     available_order_ids = fields.Many2many("ir.model.fields", compute="_compute_available_field_ids")
     available_list_ids = fields.Many2many("ir.model.fields", compute="_compute_available_field_ids")
 
-    _sql_constraints = [
-        ("row_limit_range", f"CHECK(row_limit BETWEEN 1 AND {MAX_ROWS})",
-         f"Maximum Groups must be between 1 and {MAX_ROWS}."),
-    ]
+    _row_limit_range = models.Constraint(
+        f"CHECK(row_limit BETWEEN 1 AND {MAX_ROWS})",
+        f"Maximum Groups must be between 1 and {MAX_ROWS}.",
+    )
 
     @api.model
     def _domain_user_ids(self):
         group = self.env.ref("raytech_bi_dashboard.group_bi_user", raise_if_not_found=False)
-        return [("groups_id", "in", group.ids)] if group else []
+        return [("all_group_ids", "in", group.ids)] if group else []
 
     # ------------------------------------------------------------------
     # Choices and validation
@@ -415,7 +416,7 @@ class BiWidget(models.Model):
         })
         if not isinstance(domain, (list, tuple)):
             raise ValidationError(_("The filter must be a list of conditions."))
-        return expression.normalize_domain(list(domain))
+        return domain_utils.normalize_domain(list(domain))
 
     def _check_can_view(self):
         self.ensure_one()
@@ -475,7 +476,7 @@ class BiWidget(models.Model):
         Model = self.env[self.model_name]
         Model.check_access("read")
         extra = extra or {}
-        domain = expression.AND([self._eval_domain(), extra.get("domain") or []])
+        domain = domain_utils.AND([self._eval_domain(), extra.get("domain") or []])
         data = {
             "chart_type": self.chart_type,
             "model": self.model_name,
@@ -504,7 +505,7 @@ class BiWidget(models.Model):
 
         columns, more_columns, cells = [], False, []
         if column_field and rows:
-            shown = expression.AND([domain, expression.OR([row["domain"] for row in rows])]) if more_rows else domain
+            shown = domain_utils.AND([domain, domain_utils.OR([row["domain"] for row in rows])]) if more_rows else domain
             column_limit = PIVOT_COLUMNS if is_table else CHART_SERIES - 1
             column_sort = "label" if column_field.ttype in DATE_TYPES else "value_desc"
             columns, more_columns = self._read_axis(
@@ -514,7 +515,7 @@ class BiWidget(models.Model):
                 totals = {
                     group["keys"][0]: group["value"]
                     for group in self._read_groups(
-                        Model, expression.AND([domain, expression.OR([col["domain"] for col in columns])]),
+                        Model, domain_utils.AND([domain, domain_utils.OR([col["domain"] for col in columns])]),
                         [(column_field, self.column_interval)])
                 }
                 for column in columns:
@@ -543,7 +544,7 @@ class BiWidget(models.Model):
         for measure in measures[1:]:
             values = {}
             if rows:
-                shown = expression.AND([domain, expression.OR([row["domain"] for row in rows if row["domain"]])])
+                shown = domain_utils.AND([domain, domain_utils.OR([row["domain"] for row in rows if row["domain"]])])
                 values = {
                     group["keys"][0]: group["value"]
                     for group in self._read_groups(
@@ -590,9 +591,9 @@ class BiWidget(models.Model):
                 data["period_label"] = self._describe_dates(dates)
             else:
                 current, previous = self._get_period_domains()
-            domain = expression.AND([domain, current])
+            domain = domain_utils.AND([domain, current])
             if self.chart_type == "kpi" and previous:
-                before = expression.AND([base_domain, previous])
+                before = domain_utils.AND([base_domain, previous])
                 data["previous"] = {"value": self._read_groups(Model, before, [])[0]["value"]}
         data["domain"] = domain
         data["value"] = self._read_groups(Model, domain, [])[0]["value"]
@@ -651,7 +652,7 @@ class BiWidget(models.Model):
             domain.append((path, ">=", bound(first)))
         if last:
             domain.append((path, "<", bound(last + relativedelta(days=1))))
-        return expression.normalize_domain(domain)
+        return domain_utils.normalize_domain(domain)
 
     def _local_midnight(self, day):
         """UTC time at which a day starts for the current user."""
@@ -705,9 +706,9 @@ class BiWidget(models.Model):
         in_range = [(start.name, ">=", bound(start, first)), (start.name, "<", bound(start, last))]
         if end:
             overlaps = [(start.name, "<", bound(start, last)), (end.name, ">=", bound(end, first))]
-            in_range = expression.OR([in_range, overlaps])
+            in_range = domain_utils.OR([in_range, overlaps])
         records = Model.search(
-            expression.AND([self._eval_domain(), (extra or {}).get("domain") or [], in_range]), order=f"{start.name}, id", limit=MAX_EVENTS + 1)
+            domain_utils.AND([self._eval_domain(), (extra or {}).get("domain") or [], in_range]), order=f"{start.name}, id", limit=MAX_EVENTS + 1)
         to_string = {"date": fields.Date.to_string, "datetime": fields.Datetime.to_string}
         return {
             "more": len(records) > MAX_EVENTS,
@@ -734,7 +735,7 @@ class BiWidget(models.Model):
             self._validate_configuration()
             Model = self.env[self.model_name]
             Model.check_access("read")
-            domain = expression.AND([self._eval_domain(), (extra or {}).get("domain") or []])
+            domain = domain_utils.AND([self._eval_domain(), (extra or {}).get("domain") or []])
             data = self._get_list_data(Model, domain, maximum=MAX_EXPORT)
             columns = data["list_columns"]
             rows = [[self._get_cell(column, record[column["name"]]) for column in columns]
@@ -817,16 +818,16 @@ class BiWidget(models.Model):
         specs = [self._get_groupby_spec(field, interval) for field, interval in axes]
         aggregator, measure_field = measure or (self.aggregator, self.measure_id)
         if aggregator == "count":
-            aggregates, value_key = [], "__count"
+            value_key = "__count"
         else:
-            aggregates, value_key = [f"bi_value:{aggregator}({measure_field.name})"], "bi_value"
+            value_key = f"{measure_field.name}:{aggregator}"
         if order:
             order = order.replace("$value", value_key)
         if fill:
             Model = Model.with_context(fill_temporal=True)
         else:
             Model = Model.with_context(fill_temporal=False)
-        groups = Model.read_group(domain, aggregates, specs, limit=limit, orderby=order or False, lazy=False)
+        groups = Model.formatted_read_group(domain, specs, [value_key], limit=limit, order=order)
 
         additive = aggregator in ("count", "sum")
         result = []
@@ -848,10 +849,11 @@ class BiWidget(models.Model):
         """:return: (key, label, domain, start date) of one group for one of its fields"""
         value, name = group[spec], field.name
         if field.ttype in DATE_TYPES:
-            bounds = group.get("__range", {}).get(spec)
-            if not bounds:
+            if not value:
                 return "false", _("None"), [(name, "=", False)], None
-            return bounds["from"], value, [(name, ">=", bounds["from"]), (name, "<", bounds["to"])], bounds["from"]
+            start, label = value
+            end = next(leaf[2] for leaf in group["__extra_domain"] if len(leaf) == 3 and tuple(leaf[:2]) == (name, "<"))
+            return start, label, [(name, ">=", start), (name, "<", end)], start
         if field.ttype in ("many2one", "many2many"):
             if not value:
                 return "false", _("None"), [(name, "=", False)], None
@@ -873,14 +875,15 @@ class BiWidget(models.Model):
         :return: (groups, whether there are more groups than ``limit``)
         """
         axes = [(field, interval)]
+        spec = self._get_groupby_spec(field, interval)
         by_period = field.ttype in DATE_TYPES and sort_by == "label"
         if by_period:
-            order = f"{field.name} desc nulls last"
+            order = f"{spec} desc nulls last"
         elif sort_by == "label":
-            order = field.name
+            order = spec
         else:
             direction = "desc" if sort_by == "value_desc" else "asc"
-            order = f"$value {direction} nulls last, {field.name}"
+            order = f"$value {direction} nulls last, {spec}"
         if field.ttype == "selection" and sort_by == "label":
             # In the order of the options, which is the order of the steps for a status
             options = [key for key, _label in Model._fields[field.name]._description_selection(self.env)]
@@ -913,14 +916,14 @@ class BiWidget(models.Model):
         if (last - first) / dt.timedelta(days=INTERVAL_DAYS[interval]) > 2 * MAX_ROWS:
             return groups
         filled = self._read_groups(
-            Model, expression.AND([domain, [(field.name, ">=", dated[0]["froms"][0])]]),
+            Model, domain_utils.AND([domain, [(field.name, ">=", dated[0]["froms"][0])]]),
             [(field, interval)], fill=True)
         undated = [group for group in groups if not group["froms"][0]]
         return (undated + filled)[-limit:]
 
     def _read_cells(self, Model, domain, rows, columns, more_columns):
         if more_columns:
-            domain = expression.AND([domain, expression.OR([column["domain"] for column in columns])])
+            domain = domain_utils.AND([domain, domain_utils.OR([column["domain"] for column in columns])])
         values = {
             tuple(group["keys"]): group["value"]
             for group in self._read_groups(Model, domain, [
@@ -939,6 +942,7 @@ class BiWidgetField(models.Model):
     field_id = fields.Many2one("ir.model.fields", string="Field", required=True, ondelete="cascade")
     sequence = fields.Integer(default=10)
 
-    _sql_constraints = [
-        ("field_once", "UNIQUE(widget_id, field_id)", "A list can show each field only once."),
-    ]
+    _field_once = models.Constraint(
+        "UNIQUE(widget_id, field_id)",
+        "A list can show each field only once.",
+    )

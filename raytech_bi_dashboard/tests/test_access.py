@@ -47,7 +47,7 @@ class TestAccess(BiCommon):
         self.assertEqual(other.get_data()["grand_total"], 4)
 
     def test_share_with_group(self):
-        group = self.env["res.groups"].create({"name": "BI Team", "users": [(4, self.user_b.id)]})
+        group = self.env["res.groups"].create({"name": "BI Team", "user_ids": [(4, self.user_b.id)]})
         widget = self.make(self.user_a)
         other = widget.with_user(self.user_b)
         dashboard = self.env["raytech.bi.dashboard"].create({
