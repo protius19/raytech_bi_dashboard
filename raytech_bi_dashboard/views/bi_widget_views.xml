@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bi_widget_form" model="ir.ui.view">
+        <field name="name">raytech.bi.widget.form</field>
+        <field name="model">raytech.bi.widget</field>
+        <field name="arch" type="xml">
+            <form string="Widget">
+                <field name="active" invisible="1"/>
+                <field name="model_name" invisible="1"/>
+                <field name="groupby_type" invisible="1"/>
+                <field name="column_type" invisible="1"/>
+                <field name="can_change_access" invisible="1"/>
+                <field name="available_model_ids" invisible="1"/>
+                <field name="available_groupby_ids" invisible="1"/>
+                <field name="available_measure_ids" invisible="1"/>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title mb-3">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Sales per customer"/></h1>
+                    </div>
+                    <field name="chart_type" widget="radio" options="{'horizontal': true}" class="mb-3"/>
+                    <group>
+                        <group string="Data">
+                            <field name="model_id" domain="[('id', 'in', available_model_ids)]"
+                                   options="{'no_create': True, 'no_open': True}" placeholder="e.g. Sales Order"/>
+                            <field name="aggregator"/>
+                            <field name="measure_id" domain="[('id', 'in', available_measure_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="aggregator == 'count'" required="aggregator != 'count'"/>
+                        </group>
+                        <group string="Groups">
+                            <field name="groupby_id" domain="[('id', 'in', available_groupby_ids)]"
+                                   options="{'no_create': True, 'no_open': True}" readonly="not model_id"/>
+                            <field name="groupby_interval" invisible="groupby_type not in ('date', 'datetime')"
+                                   required="groupby_type in ('date', 'datetime')"/>
+                            <field name="column_id"
+                                   domain="[('id', 'in', available_groupby_ids), ('id', '!=', groupby_id)]"
+                                   options="{'no_create': True, 'no_open': True}" readonly="not model_id"
+                                   invisible="chart_type == 'donut'"/>
+                            <field name="column_interval"
+                                   invisible="chart_type == 'donut' or column_type not in ('date', 'datetime')"
+                                   required="column_type in ('date', 'datetime')"/>
+                            <field name="sort_by"/>
+                            <field name="row_limit"/>
+                            <field name="stacked" invisible="chart_type != 'bar' or not column_id"/>
+                            <field name="horizontal" invisible="chart_type != 'bar'"/>
+                        </group>
+                    </group>
+                    <group string="Filter" invisible="not model_id">
+                        <field name="domain" nolabel="1" colspan="2" widget="domain" options="{'model': 'model_name'}"/>
+                    </group>
+                    <separator string="Preview"/>
+                    <widget name="raytech_bi_preview"/>
+                    <notebook class="mt-4">
+                        <page string="Access" name="access">
+                            <group>
+                                <group>
+                                    <field name="access_type" widget="radio" readonly="not can_change_access"/>
+                                    <field name="user_ids" widget="many2many_tags_avatar"
+                                           options="{'no_create': True}"
+                                           invisible="access_type == 'all'" readonly="not can_change_access"/>
+                                </group>
+                                <group>
+                                    <field name="user_id" widget="many2one_avatar_user" readonly="1"
+                                           groups="!raytech_bi_dashboard.group_bi_admin"/>
+                                    <field name="user_id" widget="many2one_avatar_user" options="{'no_create': True}"
+                                           groups="raytech_bi_dashboard.group_bi_admin"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">
+                                People with access can open and update this widget. The numbers always follow the
+                                viewer's own access rights, so two people can see different totals.
+                            </p>
+                        </page>
+                        <page string="Dashboards" name="dashboards">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="dashboard_id"/>
+                                    <field name="width"/>
+                                    <field name="height"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bi_widget_tree" model="ir.ui.view">
+        <field name="name">raytech.bi.widget.tree</field>
+        <field name="model">raytech.bi.widget</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="chart_type"/>
+                <field name="model_id"/>
+                <field name="groupby_id" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="access_type" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_bi_widget_kanban" model="ir.ui.view">
+        <field name="name">raytech.bi.widget.kanban</field>
+        <field name="model">raytech.bi.widget</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="chart_type"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="name"/></strong>
+                            <div class="text-muted"><field name="model_id"/></div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <field name="chart_type"/>
+                                <field name="user_id" widget="many2one_avatar_user"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_bi_widget_search" model="ir.ui.view">
+        <field name="name">raytech.bi.widget.search</field>
+        <field name="model">raytech.bi.widget</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="user_id"/>
+                <filter name="mine" string="My Widgets" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_model" string="Data Source" context="{'group_by': 'model_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'chart_type'}"/>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bi_widget" model="ir.actions.act_window">
+        <field name="name">Widgets</field>
+        <field name="res_model">raytech.bi.widget</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first widget</p>
+            <p>Choose a data source, filter it, and show it as a bar chart, a donut or a pivot table.</p>
+        </field>
+    </record>
+</odoo>

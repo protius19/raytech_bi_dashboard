@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_bi_root" name="BI Dashboard" sequence="60" groups="group_bi_user"
+              web_icon="raytech_bi_dashboard,static/description/icon.png"/>
+    <menuitem id="menu_bi_dashboards" name="Dashboards" parent="menu_bi_root" action="action_bi_dashboard" sequence="1"/>
+    <menuitem id="menu_bi_widgets" name="Widgets" parent="menu_bi_root" action="action_bi_widget" sequence="2"/>
+</odoo>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_widget_country" model="raytech.bi.widget">
+        <field name="name">Contacts per country</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="groupby_id" ref="base.field_res_partner__country_id"/>
+        <field name="chart_type">bar</field>
+        <field name="access_type">all</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="demo_widget_kind" model="raytech.bi.widget">
+        <field name="name">Companies and individuals</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="groupby_id" ref="base.field_res_partner__is_company"/>
+        <field name="chart_type">donut</field>
+        <field name="access_type">all</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="demo_widget_pivot" model="raytech.bi.widget">
+        <field name="name">Address type per country</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="groupby_id" ref="base.field_res_partner__country_id"/>
+        <field name="column_id" ref="base.field_res_partner__type"/>
+        <field name="chart_type">pivot</field>
+        <field name="access_type">all</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="demo_dashboard" model="raytech.bi.dashboard">
+        <field name="name">Contacts overview</field>
+        <field name="description">Example dashboard made from demo data</field>
+        <field name="line_ids" eval="[
+            (0, 0, {'widget_id': ref('demo_widget_country'), 'width': '8', 'sequence': 1}),
+            (0, 0, {'widget_id': ref('demo_widget_kind'), 'width': '4', 'sequence': 2}),
+            (0, 0, {'widget_id': ref('demo_widget_pivot'), 'width': '12', 'sequence': 3}),
+        ]"/>
+    </record>
+</odoo>

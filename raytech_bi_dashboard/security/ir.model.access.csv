@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bi_widget_user,bi.widget user,model_raytech_bi_widget,group_bi_user,1,1,1,0
+access_bi_widget_admin,bi.widget admin,model_raytech_bi_widget,group_bi_admin,1,1,1,1
+access_bi_dashboard_user,bi.dashboard user,model_raytech_bi_dashboard,group_bi_user,1,1,1,0
+access_bi_dashboard_admin,bi.dashboard admin,model_raytech_bi_dashboard,group_bi_admin,1,1,1,1
+access_bi_dashboard_line_user,bi.dashboard.line user,model_raytech_bi_dashboard_line,group_bi_user,1,1,1,1
+access_ir_model_bi_user,ir.model bi user,base.model_ir_model,group_bi_user,1,0,0,0
+access_ir_model_fields_bi_user,ir.model.fields bi user,base.model_ir_model_fields,group_bi_user,1,0,0,0

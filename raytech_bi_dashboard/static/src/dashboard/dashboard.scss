@@ -1,0 +1,40 @@
+.o_bi_grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.o_bi_card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    background-color: $o-view-background-color;
+    grid-column: span 12;
+
+    @include media-breakpoint-up(lg) {
+        @each $width in (4, 6, 8, 12) {
+            &.o_bi_width_#{$width} {
+                grid-column: span $width;
+            }
+        }
+    }
+
+    &.o_bi_height_small {
+        height: 280px;
+    }
+    &.o_bi_height_medium {
+        height: 380px;
+    }
+    &.o_bi_height_large {
+        height: 560px;
+    }
+
+    .o_bi_handle {
+        cursor: grab;
+    }
+
+    .o_bi_card_body {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+}

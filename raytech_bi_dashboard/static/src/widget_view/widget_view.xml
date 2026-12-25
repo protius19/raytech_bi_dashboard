@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="raytech_bi_dashboard.WidgetView">
+        <div class="o_bi_view d-flex flex-column h-100">
+            <div t-if="data.error" class="o_bi_message text-muted">
+                <i class="fa fa-exclamation-triangle me-2"/><t t-esc="data.error"/>
+            </div>
+            <div t-elif="!data.rows.length" class="o_bi_message text-muted">No records match this filter.</div>
+            <div t-elif="donutProblem" class="o_bi_message text-muted" t-esc="donutProblem"/>
+            <t t-elif="isTable" t-call="raytech_bi_dashboard.Table"/>
+            <div t-elif="data.chart_type === 'donut'" class="o_bi_donut flex-grow-1">
+                <div class="o_bi_donut_chart">
+                    <canvas t-ref="canvas" role="img" t-att-aria-label="data.measure_label"/>
+                    <div class="o_bi_donut_total">
+                        <strong t-esc="formatTick(donutTotal)" t-att-title="format(donutTotal)"/>
+                        <small class="text-muted">Total</small>
+                    </div>
+                </div>
+                <ul class="o_bi_legend list-unstyled mb-0">
+                    <li t-foreach="data.rows" t-as="row" t-key="row.key" t-on-click="() => this.openRecords(row)"
+                        t-att-class="{ 'o_bi_link': !row.other }">
+                        <span class="o_bi_swatch" t-attf-style="background-color: {{color(row, row_index)}}"/>
+                        <span class="o_bi_legend_label text-truncate" t-esc="row.label" t-att-title="row.label"/>
+                        <span class="o_bi_number" t-esc="format(row.total)"/>
+                        <span class="o_bi_number text-muted" t-esc="percentage(row.total)"/>
+                    </li>
+                </ul>
+            </div>
+            <div t-else="" class="o_bi_canvas flex-grow-1">
+                <canvas t-ref="canvas" role="img" t-att-aria-label="data.measure_label"/>
+            </div>
+            <div t-if="!data.error and truncatedMessage" class="small text-muted pt-1" t-esc="truncatedMessage"/>
+        </div>
+    </t>
+
+    <t t-name="raytech_bi_dashboard.Table">
+        <div class="o_bi_table flex-grow-1 overflow-auto">
+            <table class="table table-sm table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th t-esc="data.row_label"/>
+                        <th t-foreach="data.columns" t-as="column" t-key="column.key" class="o_bi_number" t-esc="column.label"/>
+                        <th class="o_bi_number" t-esc="data.columns.length ? overallLabel : data.measure_label"/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="data.rows" t-as="row" t-key="row.key">
+                        <th class="fw-normal" t-att-class="{ 'o_bi_link': !row.other }"
+                            t-on-click="() => this.openRecords(row)" t-esc="row.label"/>
+                        <td t-foreach="data.columns" t-as="column" t-key="column.key" class="o_bi_number"
+                            t-att-class="{ 'o_bi_link': !row.other and !column.other }"
+                            t-on-click="() => this.openRecords(row, column)"
+                            t-esc="format(data.cells[row_index][column_index])"/>
+                        <td class="o_bi_number fw-bold" t-esc="format(row.total)"/>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th t-esc="overallLabel"/>
+                        <td t-foreach="data.columns" t-as="column" t-key="column.key" class="o_bi_number" t-esc="format(column.total)"/>
+                        <td class="o_bi_number" t-esc="format(data.grand_total)"/>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </t>
+</templates>
