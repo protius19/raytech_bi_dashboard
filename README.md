@@ -1,4 +1,4 @@
-# BI Dashboard for Odoo 18
+# BI Dashboard for Odoo 19
 
 Build dashboards with 18 widget types from any Odoo model, and filter them at once.
 
@@ -19,6 +19,7 @@ Build dashboards with 18 widget types from any Odoo model, and filter them at on
 - Dashboard filters by date, number and text, each connected to a field of every widget
 - Download as Excel, CSV or image, and print or save the dashboard as PDF
 - Automatic refresh
+- Export a dashboard as a JSON file and import it in another database or Odoo version
 - Widgets are built with the standard Odoo domain editor and a live preview.
 - Every widget has its own allowed users and groups. Data follows the viewer's own access rights.
 - Dashboards can be placed in any Odoo menu.

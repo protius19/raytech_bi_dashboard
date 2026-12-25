@@ -369,6 +369,11 @@ export class BiDashboard extends Component {
         });
     }
 
+    /** Downloads the design of the dashboard, without data. */
+    async exportDesign() {
+        this.action.doAction(await this.orm.call("raytech.bi.dashboard", "action_export", [[this.dashboardId]]));
+    }
+
     openSettings() {
         this.action.doAction({
             type: "ir.actions.act_window",

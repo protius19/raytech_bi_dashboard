@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bi_dashboard_import_form" model="ir.ui.view">
+        <field name="name">raytech.bi.dashboard.import.form</field>
+        <field name="model">raytech.bi.dashboard.import</field>
+        <field name="arch" type="xml">
+            <form string="Import Dashboard">
+                <field name="dashboard_ids" invisible="1"/>
+                <div invisible="dashboard_ids">
+                    <p>Choose a file that was exported from BI Dashboard, in this database or in another one.
+                        The import adds new dashboards and widgets, and changes nothing that is already here.</p>
+                    <group>
+                        <field name="file" filename="file_name" options="{'accepted_file_extensions': '.json'}"/>
+                        <field name="file_name" invisible="1"/>
+                    </group>
+                    <p class="text-muted">You become the owner of the new widgets. Share them with people after the import.</p>
+                </div>
+                <div invisible="not dashboard_ids">
+                    <p><b>The dashboard was imported, but not everything fits this database:</b></p>
+                    <field name="problems" nolabel="1"/>
+                </div>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary" invisible="dashboard_ids"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary" invisible="dashboard_ids"/>
+                    <button name="action_open" type="object" string="Open Dashboard" class="btn-primary" invisible="not dashboard_ids"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bi_dashboard_import" model="ir.actions.act_window">
+        <field name="name">Import Dashboard</field>
+        <field name="res_model">raytech.bi.dashboard.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_bi_dashboard_export" model="ir.actions.server">
+        <field name="name">Export as File</field>
+        <field name="model_id" ref="model_raytech_bi_dashboard"/>
+        <field name="binding_model_id" ref="model_raytech_bi_dashboard"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_export()</field>
+    </record>
+</odoo>
