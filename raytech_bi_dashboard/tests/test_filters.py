@@ -218,6 +218,8 @@ class TestFilters(BiCommon):
         other = line.with_user(self.user_b)
         self.assertNotIn("error", other.get_data(values))
         self.patch(self.env["res.partner"]._fields["city"], "groups", "base.group_system")
+        for env in self.env.transaction.envs:
+            env._field_access_memo.clear()  # remembered from the call above
         self.assertEqual(list(other.get_data(values)), ["error"])
         self.assertEqual(other.dashboard_id.get_filter_options(maps), [])
         with self.assertRaises(UserError):

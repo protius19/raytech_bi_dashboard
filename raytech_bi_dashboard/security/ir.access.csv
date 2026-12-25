@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+access_bi_widget_user,"BI widget: owner, allowed users and groups, or shared with all",raytech.bi.widget,group_bi_user,cru,"['|', '|', '|', ('user_id', '=', user.id), ('user_ids', 'in', [user.id]), ('group_ids', 'in', user.all_group_ids.ids), ('access_type', '=', 'all')]"
+access_bi_widget_admin,BI widget: administrators see all,raytech.bi.widget,group_bi_admin,crud,
+access_bi_dashboard_user,BI dashboard: users cannot delete,raytech.bi.dashboard,group_bi_user,cru,
+access_bi_dashboard_admin,BI dashboard: administrators,raytech.bi.dashboard,group_bi_admin,crud,
+access_bi_dashboard_line_user,BI dashboard line: only accessible widgets,raytech.bi.dashboard.line,group_bi_user,crud,"['|', '|', '|', ('widget_id.user_id', '=', user.id), ('widget_id.user_ids', 'in', [user.id]), ('widget_id.group_ids', 'in', user.all_group_ids.ids), ('widget_id.access_type', '=', 'all')]"
+access_bi_dashboard_line_admin,BI dashboard line: administrators see all,raytech.bi.dashboard.line,group_bi_admin,crud,
+access_bi_widget_field_user,BI widget column: only accessible widgets,raytech.bi.widget.field,group_bi_user,crud,"['|', '|', '|', ('widget_id.user_id', '=', user.id), ('widget_id.user_ids', 'in', [user.id]), ('widget_id.group_ids', 'in', user.all_group_ids.ids), ('widget_id.access_type', '=', 'all')]"
+access_bi_widget_field_admin,BI widget column: administrators see all,raytech.bi.widget.field,group_bi_admin,crud,
+access_bi_dashboard_filter_user,BI dashboard filter,raytech.bi.dashboard.filter,group_bi_user,crud,
+access_bi_dashboard_filter_map_user,BI dashboard filter: only accessible widgets,raytech.bi.dashboard.filter.map,group_bi_user,crud,"['|', '|', '|', ('line_id.widget_id.user_id', '=', user.id), ('line_id.widget_id.user_ids', 'in', [user.id]), ('line_id.widget_id.group_ids', 'in', user.all_group_ids.ids), ('line_id.widget_id.access_type', '=', 'all')]"
+access_bi_dashboard_filter_map_admin,BI dashboard filter: administrators see all,raytech.bi.dashboard.filter.map,group_bi_admin,crud,
+access_bi_dashboard_import_user,BI dashboard import,raytech.bi.dashboard.import,group_bi_user,crud,
+access_ir_model_bi_user,BI: read models,ir.model,group_bi_user,r,
+access_ir_model_fields_bi_user,BI: read fields,ir.model.fields,group_bi_user,r,

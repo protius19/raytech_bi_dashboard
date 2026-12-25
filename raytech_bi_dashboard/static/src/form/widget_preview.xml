@@ -2,8 +2,8 @@
 <templates xml:space="preserve">
     <t t-name="raytech_bi_dashboard.WidgetPreview">
         <div class="o_bi_preview border rounded p-3">
-            <div t-if="state.hint" class="d-flex h-100 align-items-center justify-content-center text-muted" t-esc="state.hint"/>
-            <BiWidgetView t-elif="state.data" data="state.data" fetchEvents.bind="fetchEvents"/>
+            <div t-if="this.state.hint" class="d-flex h-100 align-items-center justify-content-center text-muted" t-out="this.state.hint"/>
+            <BiWidgetView t-elif="this.state.data" data="this.state.data" fetchEvents.bind="this.fetchEvents"/>
         </div>
     </t>
 </templates>

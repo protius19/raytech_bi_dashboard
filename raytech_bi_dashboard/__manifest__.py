@@ -1,6 +1,6 @@
 {
     "name": "BI Dashboard",
-    "version": "19.0.1.3.0",
+    "version": "20.0.1.3.0",
     "summary": "Dashboards from any Odoo model: 18 widget types, filters per dashboard, Excel, CSV and PDF, export and import between databases",
     "author": "Raytech Consultant",
     "website": "https://raytech.id",
@@ -11,7 +11,7 @@
     "depends": ["web"],
     "data": [
         "security/bi_security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/bi_widget_views.xml",
         "views/bi_transfer_views.xml",
         "views/bi_dashboard_views.xml",

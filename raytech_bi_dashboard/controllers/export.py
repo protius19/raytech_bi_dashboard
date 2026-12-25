@@ -8,7 +8,9 @@ import xlsxwriter
 from werkzeug.exceptions import BadRequest, InternalServerError
 
 from odoo import http
-from odoo.http import content_disposition, request
+from odoo.http import request
+from odoo.http.dispatcher import serialize_exception
+from odoo.http.stream import content_disposition
 
 _logger = logging.getLogger(__name__)
 
@@ -32,7 +34,7 @@ class BiExport(http.Controller):
             _logger.info("BI export failed", exc_info=True)
             # The format the web client shows as an error message
             payload = json.dumps({
-                "code": 200, "message": "Odoo Server Error", "data": http.serialize_exception(error)})
+                "code": 200, "message": "Odoo Server Error", "data": serialize_exception(error)})
             raise InternalServerError(payload) from error
         return request.make_response(content, headers=[
             ("Content-Type", mimetype),

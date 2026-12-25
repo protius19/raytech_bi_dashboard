@@ -102,7 +102,7 @@
                 <field name="description"/>
                 <field name="widget_count" string="Widgets"/>
                 <field name="menu_id" optional="show" groups="raytech_bi_dashboard.group_bi_admin"/>
-                <button name="action_open" type="object" string="Open" icon="fa-bar-chart"/>
+                <button name="action_open" type="object" string="Open" icon="bar_chart"/>
             </list>
         </field>
     </record>

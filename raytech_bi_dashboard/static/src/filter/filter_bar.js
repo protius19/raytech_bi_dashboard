@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 import { BiFilterEditor } from "./filter_editor";
 import { describeValue, hasValue } from "./filter_value";
 import { BiPopover } from "./popover";
@@ -9,17 +9,17 @@ import { BiPopover } from "./popover";
 export class BiFilterPill extends Component {
     static template = "raytech_bi_dashboard.FilterPill";
     static components = { BiPopover, BiFilterEditor };
-    static props = {
-        filter: Object,
-        value: { type: [Object, { value: null }], optional: true },
-        editing: Boolean,
-        onApply: Function,
-        onEdit: Function,
-        loadOptions: Function,
-    };
+    props = useProps({
+        filter: t.object(),
+        value: t.or([t.object(), t.literal(null)]).optional(),
+        editing: t.boolean(),
+        onApply: t.function(),
+        onEdit: t.function(),
+        loadOptions: t.function(),
+    });
 
     setup() {
-        this.draft = useState({ value: null });
+        this.draft = proxy({ value: null });
     }
 
     get isActive() {
@@ -35,7 +35,7 @@ export class BiFilterPill extends Component {
     }
 
     get icon() {
-        return { date: "fa-calendar", number: "fa-hashtag", text: "fa-font" }[this.props.filter.type];
+        return { date: "calendar_today", number: "tag", text: "font_download" }[this.props.filter.type];
     }
 
     onChange(value, done, close) {

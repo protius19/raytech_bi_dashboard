@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, onWillStart, useEffect, useRef } from "@odoo/owl";
+import { Component, onWillStart, signal, t, useProps } from "@odoo/owl";
 import { loadBundle } from "@web/core/assets";
 import { cookie } from "@web/core/browser/cookie";
 import { Domain } from "@web/core/domain";
@@ -8,6 +8,7 @@ import { _t } from "@web/core/l10n/translation";
 import { deserializeDate, deserializeDateTime, formatDate, formatDateTime } from "@web/core/l10n/dates";
 import { useService } from "@web/core/utils/hooks";
 import { formatFloat, formatInteger, formatMonetary } from "@web/views/fields/formatters";
+import { useLayoutEffect } from "@web/owl2/utils";
 import { BiCalendar } from "./calendar";
 
 const SLICES = ["donut", "pie", "polar"];
@@ -57,24 +58,24 @@ function alpha(color, opacity) {
 export class BiWidgetView extends Component {
     static template = "raytech_bi_dashboard.WidgetView";
     static components = { BiCalendar };
-    static props = {
-        data: Object,
-        fetchEvents: { type: Function, optional: true },
-        showTable: { type: Boolean, optional: true },
+    props = useProps({
+        data: t.object(),
+        fetchEvents: t.function().optional(),
+        showTable: t.boolean().optional(),
         // Receives getImage(), for the download button of a dashboard
-        api: { type: Object, optional: true },
-    };
+        api: t.object().optional(),
+    });
 
     setup() {
         this.action = useService("action");
-        this.canvasRef = useRef("canvas");
+        this.canvasRef = signal.ref();
         this.theme = THEMES[cookie.get("color_scheme") === "dark" ? "dark" : "light"];
         this.chart = null;
         if (this.props.api) {
             this.props.api.getImage = (title, subtitle) => this.getImage(title, subtitle);
         }
         onWillStart(() => loadBundle("web.chartjs_lib"));
-        useEffect(
+        useLayoutEffect(
             () => {
                 this.renderChart();
                 return () => this.destroyChart();
@@ -183,7 +184,7 @@ export class BiWidgetView extends Component {
 
     renderChart() {
         this.destroyChart();
-        if (!this.canvasRef.el) {
+        if (!this.canvasRef()) {
             return;
         }
         const config = {
@@ -195,7 +196,7 @@ export class BiWidgetView extends Component {
             bubble: () => this.pointConfig(),
             gauge: () => this.gaugeConfig(),
         }[this.kind]?.() || this.barConfig();
-        this.chart = new window.Chart(this.canvasRef.el, config);
+        this.chart = new window.Chart(this.canvasRef(), config);
     }
 
     baseOptions() {
@@ -541,13 +542,13 @@ export class BiWidgetView extends Component {
             return { text: _t("Previous period: %s", this.format(previous.value || 0)), label: "", className: "text-muted" };
         }
         if (!difference) {
-            return { text: _t("No change"), label, icon: "fa-minus", className: "text-muted" };
+            return { text: _t("No change"), label, icon: "remove", className: "text-muted" };
         }
         const percentage = formatFloat(Math.abs((100 * difference) / previous.value), { digits: [16, 1] });
         return {
             text: difference > 0 ? _t("%s% more", percentage) : _t("%s% less", percentage),
             label,
-            icon: difference > 0 ? "fa-arrow-up" : "fa-arrow-down",
+            icon: difference > 0 ? "arrow_upward" : "arrow_downward",
             className: difference > 0 === higher_is_better ? "text-success" : "text-danger",
         };
     }

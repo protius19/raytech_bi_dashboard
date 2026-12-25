@@ -1,60 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="raytech_bi_dashboard.Dashboard">
-        <div t-attf-class="o_action o_bi_dashboard {{state.printing ? 'o_bi_printing' : ''}}">
+        <div t-attf-class="o_action o_bi_dashboard {{this.state.printing ? 'o_bi_printing' : ''}}">
             <Layout display="{ controlPanel: {} }">
-                <t t-set-slot="layout-buttons">
-                    <t t-if="state.dashboard">
-                        <button class="btn btn-primary" t-on-click="addWidgets">Add Widget</button>
+                <t t-set-slot="control-panel-buttons">
+                    <t t-if="this.state.dashboard">
+                        <button class="btn btn-primary" t-on-click="this.addWidgets">Add Widget</button>
                         <button class="btn btn-secondary" t-on-click="() => this.editFilter()">Add Filter</button>
-                        <button class="btn btn-secondary" t-on-click="toggleEditing">
-                            <t t-if="state.editing">Done</t>
+                        <button class="btn btn-secondary" t-on-click="this.toggleEditing">
+                            <t t-if="this.state.editing">Done</t>
                             <t t-else="">Edit</t>
                         </button>
-                        <button class="btn btn-secondary" t-on-click="refresh" title="Refresh" aria-label="Refresh">
-                            <i class="fa fa-refresh"/>
+                        <button class="btn btn-secondary" t-on-click="this.refresh" title="Refresh" aria-label="Refresh">
+                            <i class="oi" data-icon="refresh"/>
                         </button>
-                        <button class="btn btn-secondary" t-on-click="print" title="Print or save as PDF"
+                        <button class="btn btn-secondary" t-on-click="this.print" title="Print or save as PDF"
                                 aria-label="Print or save as PDF">
-                            <i class="fa fa-print"/>
+                            <i class="oi" data-icon="print"/>
                         </button>
-                        <button class="btn btn-secondary" t-on-click="exportDesign" title="Export as file, for another database"
+                        <button class="btn btn-secondary" t-on-click="this.exportDesign" title="Export as file, for another database"
                                 aria-label="Export as file, for another database">
-                            <i class="fa fa-share-square-o"/>
+                            <i class="oi" data-icon="share"/>
                         </button>
-                        <button class="btn btn-secondary" t-on-click="openSettings" title="Settings" aria-label="Settings">
-                            <i class="fa fa-cog"/>
+                        <button class="btn btn-secondary" t-on-click="this.openSettings" title="Settings" aria-label="Settings">
+                            <i class="oi oi-filled" data-icon="settings"/>
                         </button>
                     </t>
                 </t>
-                <div t-if="!state.dashboard" class="p-5 text-center text-muted">
+                <div t-if="!this.state.dashboard" class="p-5 text-center text-muted">
                     Open a dashboard from the Dashboards menu.
                 </div>
                 <t t-else="">
-                    <h1 class="o_bi_print_title px-3 pt-3 mb-0" t-esc="state.dashboard.name"/>
-                    <div t-if="state.dashboard.description or state.dashboard.refresh_interval" class="d-flex gap-3 px-3 pt-3 text-muted">
-                        <span class="flex-grow-1" t-esc="state.dashboard.description"/>
-                        <span t-if="state.dashboard.refresh_interval" class="text-nowrap"
+                    <h1 class="o_bi_print_title px-3 pt-3 mb-0" t-out="this.state.dashboard.name"/>
+                    <div t-if="this.state.dashboard.description or this.state.dashboard.refresh_interval" class="d-flex gap-3 px-3 pt-3 text-muted">
+                        <span class="flex-grow-1" t-out="this.state.dashboard.description"/>
+                        <span t-if="this.state.dashboard.refresh_interval" class="text-nowrap"
                               title="This dashboard refreshes automatically">
-                            <i class="fa fa-clock-o me-1"/>Updated <t t-esc="state.updatedAt"/>
+                            <i class="oi me-1" data-icon="schedule"/>Updated <t t-out="this.state.updatedAt"/>
                         </span>
                     </div>
-                    <div t-if="filters.length" class="o_bi_filters px-3 pt-3">
-                        <BiFilterPill t-foreach="filters" t-as="filter" t-key="filter.id" filter="filter"
-                            value="state.filters[filter.id]" editing="state.editing"
+                    <div t-if="this.filters.length" class="o_bi_filters px-3 pt-3">
+                        <BiFilterPill t-foreach="this.filters" t-as="filter" t-key="filter.id" filter="filter"
+                            value="this.state.filters[filter.id]" editing="this.state.editing"
                             onApply="(value) => this.setFilter(filter, value)"
                             onEdit="() => this.editFilter(filter)"
                             loadOptions="(search) => this.loadOptions(filter.maps, search)"/>
-                        <button t-if="canResetFilters" type="button" class="btn btn-sm btn-link" t-on-click="resetFilters">Reset</button>
+                        <button t-if="this.canResetFilters" type="button" class="btn btn-sm btn-link" t-on-click="this.resetFilters">Reset</button>
                     </div>
-                    <div t-if="!lines.length" class="p-5 text-center text-muted">
+                    <div t-if="!this.lines.length" class="p-5 text-center text-muted">
                         <p class="fs-4">There is nothing for you on this dashboard yet</p>
                         <p>Add a widget, or ask its owner to give you access.</p>
                     </div>
-                    <div class="o_bi_grid p-3" t-ref="grid">
-                        <t t-foreach="lines" t-as="line" t-key="line.id">
-                            <BiWidgetCard line="line" editing="state.editing" refreshKey="state.refreshKey"
-                                filters="getLineFilters(line)" canExport="state.dashboard.can_export"
+                    <div class="o_bi_grid p-3" t-ref="this.gridRef">
+                        <t t-foreach="this.lines" t-as="line" t-key="line.id">
+                            <BiWidgetCard line="line" editing="this.state.editing" refreshKey="this.state.refreshKey"
+                                filters="this.getLineFilters(line)" canExport="this.state.dashboard.can_export"
                                 onChange="(values) => this.changeLine(line, values)"
                                 onRemove="() => this.removeLine(line)"/>
                         </t>
@@ -65,60 +65,60 @@
     </t>
 
     <t t-name="raytech_bi_dashboard.WidgetCard">
-        <section t-attf-class="o_bi_card o_bi_width_{{props.line.width}} o_bi_height_{{props.line.height}} border rounded"
-                 t-att-data-id="props.line.id">
+        <section t-attf-class="o_bi_card o_bi_width_{{this.props.line.width}} o_bi_height_{{this.props.line.height}} border rounded"
+                 t-att-data-id="this.props.line.id">
             <header class="d-flex align-items-start gap-2 mb-2">
-                <i t-if="props.editing" class="o_bi_handle fa fa-arrows mt-1" title="Drag to move"/>
+                <i t-if="this.props.editing" class="oi o_bi_handle mt-1" data-icon="open_with" title="Drag to move"/>
                 <div class="flex-grow-1 overflow-hidden">
-                    <h2 class="fs-5 mb-0 text-truncate" t-esc="props.line.name" t-att-title="props.line.name"/>
-                    <small t-if="subtitle" class="text-muted d-block text-truncate" t-esc="subtitle" t-att-title="subtitle"/>
+                    <h2 class="fs-5 mb-0 text-truncate" t-out="this.props.line.name" t-att-title="this.props.line.name"/>
+                    <small t-if="this.subtitle" class="text-muted d-block text-truncate" t-out="this.subtitle" t-att-title="this.subtitle"/>
                 </div>
-                <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin text-muted mt-1"/>
-                <t t-if="props.editing">
+                <i t-if="this.state.loading" class="oi oi-spin text-muted mt-1" data-icon="autorenew"/>
+                <t t-if="this.props.editing">
                     <select class="form-select form-select-sm w-auto" aria-label="Width"
-                            t-on-change="(ev) => props.onChange({ width: ev.target.value })">
-                        <option t-foreach="widths" t-as="option" t-key="option[0]" t-att-value="option[0]"
-                                t-att-selected="option[0] === props.line.width" t-esc="option[1]"/>
+                            t-on-change="(ev) => this.props.onChange({ width: ev.target.value })">
+                        <option t-foreach="this.widths" t-as="option" t-key="option[0]" t-att-value="option[0]"
+                                t-att-selected="option[0] === this.props.line.width" t-out="option[1]"/>
                     </select>
                     <select class="form-select form-select-sm w-auto" aria-label="Height"
-                            t-on-change="(ev) => props.onChange({ height: ev.target.value })">
-                        <option t-foreach="heights" t-as="option" t-key="option[0]" t-att-value="option[0]"
-                                t-att-selected="option[0] === props.line.height" t-esc="option[1]"/>
+                            t-on-change="(ev) => this.props.onChange({ height: ev.target.value })">
+                        <option t-foreach="this.heights" t-as="option" t-key="option[0]" t-att-value="option[0]"
+                                t-att-selected="option[0] === this.props.line.height" t-out="option[1]"/>
                     </select>
-                    <button class="btn btn-sm btn-light" t-on-click="() => props.onRemove()"
+                    <button class="btn btn-sm btn-light" t-on-click="() => this.props.onRemove()"
                             title="Remove from dashboard" aria-label="Remove from dashboard">
-                        <i class="fa fa-times"/>
+                        <i class="oi" data-icon="close"/>
                     </button>
                 </t>
                 <t t-else="">
-                    <button t-if="canToggle" class="btn btn-sm btn-light" t-on-click="toggleTable"
-                            t-att-title="state.showTable ? 'Show chart' : 'Show table'"
-                            t-att-aria-label="state.showTable ? 'Show chart' : 'Show table'">
-                        <i t-attf-class="fa {{state.showTable ? 'fa-bar-chart' : 'fa-table'}}"/>
+                    <button t-if="this.canToggle" class="btn btn-sm btn-light" t-on-click="this.toggleTable"
+                            t-att-title="this.state.showTable ? 'Show chart' : 'Show table'"
+                            t-att-aria-label="this.state.showTable ? 'Show chart' : 'Show table'">
+                        <i class="oi" t-att-data-icon="this.state.showTable ? 'bar_chart' : 'table_chart'"/>
                     </button>
-                    <BiPopover t-if="canExportData or canExportImage" buttonClass="'btn btn-sm btn-light'" title="'Download'">
-                        <t t-set-slot="toggler"><i class="fa fa-download"/></t>
+                    <BiPopover t-if="this.canExportData or this.canExportImage" buttonClass="'btn btn-sm btn-light'" title="'Download'">
+                        <t t-set-slot="toggler"><i class="oi" data-icon="download"/></t>
                         <t t-set-slot="content" t-slot-scope="panel">
                             <div class="d-flex flex-column">
-                                <t t-if="canExportData">
+                                <t t-if="this.canExportData">
                                     <button type="button" class="btn btn-sm text-start"
                                             t-on-click="() => this.exportData('xlsx', panel.close)">Excel (.xlsx)</button>
                                     <button type="button" class="btn btn-sm text-start"
                                             t-on-click="() => this.exportData('csv', panel.close)">CSV</button>
                                 </t>
-                                <button t-if="canExportImage" type="button" class="btn btn-sm text-start"
+                                <button t-if="this.canExportImage" type="button" class="btn btn-sm text-start"
                                         t-on-click="() => this.exportImage(panel.close)">Image (.png)</button>
                             </div>
                         </t>
                     </BiPopover>
-                    <button class="btn btn-sm btn-light" t-on-click="openWidget" title="Edit widget" aria-label="Edit widget">
-                        <i class="fa fa-pencil"/>
+                    <button class="btn btn-sm btn-light" t-on-click="this.openWidget" title="Edit widget" aria-label="Edit widget">
+                        <i class="oi oi-filled" data-icon="edit"/>
                     </button>
                 </t>
             </header>
             <div class="o_bi_card_body">
-                <BiWidgetView t-if="state.data" data="state.data" showTable="state.showTable"
-                    fetchEvents.bind="fetchEvents" api="viewApi"/>
+                <BiWidgetView t-if="this.state.data" data="this.state.data" showTable="this.state.showTable"
+                    fetchEvents.bind="this.fetchEvents" api="this.viewApi"/>
             </div>
         </section>
     </t>

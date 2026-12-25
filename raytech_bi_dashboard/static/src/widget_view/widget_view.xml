@@ -2,41 +2,41 @@
 <templates xml:space="preserve">
     <t t-name="raytech_bi_dashboard.WidgetView">
         <div class="o_bi_view d-flex flex-column h-100">
-            <div t-if="data.error" class="o_bi_message text-muted">
-                <i class="fa fa-exclamation-triangle me-2"/><t t-esc="data.error"/>
+            <div t-if="this.data.error" class="o_bi_message text-muted">
+                <i class="oi me-2" data-icon="warning"/><t t-out="this.data.error"/>
             </div>
-            <div t-elif="kind === 'text'" class="o_bi_text overflow-auto" t-esc="data.text"/>
-            <BiCalendar t-elif="kind === 'calendar'" data="data" fetchEvents="props.fetchEvents"
-                onOpen.bind="openRecord"/>
-            <t t-elif="kind === 'kpi'" t-call="raytech_bi_dashboard.Number"/>
-            <t t-elif="kind === 'gauge'" t-call="raytech_bi_dashboard.Gauge"/>
-            <div t-elif="isEmpty" class="o_bi_message text-muted">No records match this filter.</div>
-            <t t-elif="kind === 'list'" t-call="raytech_bi_dashboard.List"/>
-            <div t-elif="shareProblem" class="o_bi_message text-muted" t-esc="shareProblem"/>
-            <t t-elif="isTable" t-call="raytech_bi_dashboard.Table"/>
-            <t t-elif="kind === 'funnel'" t-call="raytech_bi_dashboard.Funnel"/>
-            <div t-elif="isSlices" class="o_bi_donut flex-grow-1">
+            <div t-elif="this.kind === 'text'" class="o_bi_text overflow-auto" t-out="this.data.text"/>
+            <BiCalendar t-elif="this.kind === 'calendar'" data="this.data" fetchEvents="this.props.fetchEvents"
+                onOpen.bind="this.openRecord"/>
+            <t t-elif="this.kind === 'kpi'" t-call="raytech_bi_dashboard.Number"/>
+            <t t-elif="this.kind === 'gauge'" t-call="raytech_bi_dashboard.Gauge"/>
+            <div t-elif="this.isEmpty" class="o_bi_message text-muted">No records match this filter.</div>
+            <t t-elif="this.kind === 'list'" t-call="raytech_bi_dashboard.List"/>
+            <div t-elif="this.shareProblem" class="o_bi_message text-muted" t-out="this.shareProblem"/>
+            <t t-elif="this.isTable" t-call="raytech_bi_dashboard.Table"/>
+            <t t-elif="this.kind === 'funnel'" t-call="raytech_bi_dashboard.Funnel"/>
+            <div t-elif="this.isSlices" class="o_bi_donut flex-grow-1">
                 <div class="o_bi_donut_chart">
-                    <canvas t-ref="canvas" role="img" t-att-aria-label="data.measures[0].label"/>
-                    <div t-if="kind === 'donut'" class="o_bi_donut_total">
-                        <strong t-esc="formatTick(sliceTotal)" t-att-title="format(sliceTotal)"/>
+                    <canvas t-ref="this.canvasRef" role="img" t-att-aria-label="this.data.measures[0].label"/>
+                    <div t-if="this.kind === 'donut'" class="o_bi_donut_total">
+                        <strong t-out="this.formatTick(this.sliceTotal)" t-att-title="this.format(this.sliceTotal)"/>
                         <small class="text-muted">Total</small>
                     </div>
                 </div>
                 <ul class="o_bi_legend list-unstyled mb-0">
-                    <li t-foreach="data.rows" t-as="row" t-key="row.key" t-on-click="() => this.openRecords(row)"
+                    <li t-foreach="this.data.rows" t-as="row" t-key="row.key" t-on-click="() => this.openRecords(row)"
                         t-att-class="{ 'o_bi_link': !row.other }">
-                        <span class="o_bi_swatch" t-attf-style="background-color: {{color(row, row_index)}}"/>
-                        <span class="o_bi_legend_label text-truncate" t-esc="row.label" t-att-title="row.label"/>
-                        <span class="o_bi_number" t-esc="format(row.total)"/>
-                        <span t-if="data.additive" class="o_bi_number text-muted" t-esc="percentage(row.total)"/>
+                        <span class="o_bi_swatch" t-attf-style="background-color: {{this.color(row, row_index)}}"/>
+                        <span class="o_bi_legend_label text-truncate" t-out="row.label" t-att-title="row.label"/>
+                        <span class="o_bi_number" t-out="this.format(row.total)"/>
+                        <span t-if="this.data.additive" class="o_bi_number text-muted" t-out="this.percentage(row.total)"/>
                     </li>
                 </ul>
             </div>
             <div t-else="" class="o_bi_canvas flex-grow-1">
-                <canvas t-ref="canvas" role="img" t-att-aria-label="data.measures[0].label"/>
+                <canvas t-ref="this.canvasRef" role="img" t-att-aria-label="this.data.measures[0].label"/>
             </div>
-            <div t-if="!data.error and truncatedMessage" class="small text-muted pt-1" t-esc="truncatedMessage"/>
+            <div t-if="!this.data.error and this.truncatedMessage" class="small text-muted pt-1" t-out="this.truncatedMessage"/>
         </div>
     </t>
 
@@ -45,33 +45,33 @@
             <table class="table table-sm table-hover mb-0">
                 <thead>
                     <tr>
-                        <th t-esc="data.row_label"/>
-                        <th t-foreach="data.columns" t-as="column" t-key="column.key" class="o_bi_number" t-esc="column.label"/>
-                        <th class="o_bi_number" t-esc="data.columns.length ? overallLabel : data.measures[0].label"/>
-                        <th t-foreach="data.measures.slice(1)" t-as="measure" t-key="measure_index" class="o_bi_number" t-esc="measure.label"/>
+                        <th t-out="this.data.row_label"/>
+                        <th t-foreach="this.data.columns" t-as="column" t-key="column.key" class="o_bi_number" t-out="column.label"/>
+                        <th class="o_bi_number" t-out="this.data.columns.length ? this.overallLabel : this.data.measures[0].label"/>
+                        <th t-foreach="this.data.measures.slice(1)" t-as="measure" t-key="measure_index" class="o_bi_number" t-out="measure.label"/>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr t-foreach="data.rows" t-as="row" t-key="row.key">
+                    <tr t-foreach="this.data.rows" t-as="row" t-key="row.key">
                         <th class="fw-normal" t-att-class="{ 'o_bi_link': !row.other }"
-                            t-on-click="() => this.openRecords(row)" t-esc="row.label"/>
-                        <td t-foreach="data.columns" t-as="column" t-key="column.key" class="o_bi_number"
+                            t-on-click="() => this.openRecords(row)" t-out="row.label"/>
+                        <td t-foreach="this.data.columns" t-as="column" t-key="column.key" class="o_bi_number"
                             t-att-class="{ 'o_bi_link': !row.other and !column.other }"
-                            t-att-style="heatStyle(data.cells[row_index][column_index])"
+                            t-att-style="this.heatStyle(this.data.cells[row_index][column_index])"
                             t-on-click="() => this.openRecords(row, column)"
-                            t-esc="format(data.cells[row_index][column_index])"/>
-                        <td class="o_bi_number fw-bold" t-att-style="data.columns.length ? '' : heatStyle(row.total)" t-esc="format(row.total)"/>
+                            t-out="this.format(this.data.cells[row_index][column_index])"/>
+                        <td class="o_bi_number fw-bold" t-att-style="this.data.columns.length ? '' : this.heatStyle(row.total)" t-out="this.format(row.total)"/>
                         <td t-foreach="row.extra || []" t-as="value" t-key="value_index" class="o_bi_number"
-                            t-esc="format(value, value_index + 1)"/>
+                            t-out="this.format(value, value_index + 1)"/>
                     </tr>
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th t-esc="overallLabel"/>
-                        <td t-foreach="data.columns" t-as="column" t-key="column.key" class="o_bi_number" t-esc="format(column.total)"/>
-                        <td class="o_bi_number" t-esc="format(data.grand_total)"/>
-                        <td t-foreach="data.extra_totals" t-as="value" t-key="value_index" class="o_bi_number"
-                            t-esc="format(value, value_index + 1)"/>
+                        <th t-out="this.overallLabel"/>
+                        <td t-foreach="this.data.columns" t-as="column" t-key="column.key" class="o_bi_number" t-out="this.format(column.total)"/>
+                        <td class="o_bi_number" t-out="this.format(this.data.grand_total)"/>
+                        <td t-foreach="this.data.extra_totals" t-as="value" t-key="value_index" class="o_bi_number"
+                            t-out="this.format(value, value_index + 1)"/>
                     </tr>
                 </tfoot>
             </table>
@@ -80,13 +80,13 @@
 
     <t t-name="raytech_bi_dashboard.Number">
         <div class="o_bi_kpi flex-grow-1" t-on-click="() => this.openRecords()">
-            <div class="o_bi_kpi_value" t-esc="format(data.value) || '–'"/>
-            <div t-if="data.period_label" class="text-muted" t-esc="data.period_label"/>
-            <div t-if="change">
-                <span t-att-class="change.className">
-                    <i t-if="change.icon" t-attf-class="fa {{change.icon}} me-1"/><t t-esc="change.text"/>
+            <div class="o_bi_kpi_value" t-out="this.format(this.data.value) || '–'"/>
+            <div t-if="this.data.period_label" class="text-muted" t-out="this.data.period_label"/>
+            <div t-if="this.change">
+                <span t-att-class="this.change.className">
+                    <i t-if="this.change.icon" class="oi me-1" t-att-data-icon="this.change.icon"/><t t-out="this.change.text"/>
                 </span>
-                <span class="text-muted ms-1" t-esc="change.label"/>
+                <span class="text-muted ms-1" t-out="this.change.label"/>
             </div>
         </div>
     </t>
@@ -94,31 +94,31 @@
     <t t-name="raytech_bi_dashboard.Gauge">
         <div class="o_bi_gauge flex-grow-1">
             <div class="o_bi_gauge_chart">
-                <canvas t-ref="canvas" role="img" t-att-aria-label="data.measures[0].label"/>
+                <canvas t-ref="this.canvasRef" role="img" t-att-aria-label="this.data.measures[0].label"/>
                 <div class="o_bi_gauge_value o_bi_link" t-on-click="() => this.openRecords()">
-                    <strong t-esc="share(data.value, data.target) || '–'"/>
+                    <strong t-out="this.share(this.data.value, this.data.target) || '–'"/>
                 </div>
             </div>
             <div class="text-center">
-                <span t-esc="format(data.value) || '–'"/>
-                <span class="text-muted"> of <t t-esc="format(data.target)"/></span>
-                <div t-if="data.period_label" class="text-muted small" t-esc="data.period_label"/>
+                <span t-out="this.format(this.data.value) || '–'"/>
+                <span class="text-muted"> of <t t-out="this.format(this.data.target)"/></span>
+                <div t-if="this.data.period_label" class="text-muted small" t-out="this.data.period_label"/>
             </div>
         </div>
     </t>
 
     <t t-name="raytech_bi_dashboard.Funnel">
         <div class="o_bi_funnel flex-grow-1 overflow-auto">
-            <div t-foreach="data.rows" t-as="row" t-key="row.key" class="o_bi_funnel_step o_bi_link"
+            <div t-foreach="this.data.rows" t-as="row" t-key="row.key" class="o_bi_funnel_step o_bi_link"
                  t-on-click="() => this.openRecords(row)">
-                <span class="text-truncate" t-esc="row.label" t-att-title="row.label"/>
+                <span class="text-truncate" t-out="row.label" t-att-title="row.label"/>
                 <span class="o_bi_funnel_track">
                     <span class="o_bi_funnel_bar"
-                          t-attf-style="width: {{funnelWidth(row)}}%; background-color: {{theme.series[0]}}"/>
+                          t-attf-style="width: {{this.funnelWidth(row)}}%; background-color: {{this.theme.series[0]}}"/>
                 </span>
-                <span class="o_bi_number" t-esc="format(row.total)"/>
+                <span class="o_bi_number" t-out="this.format(row.total)"/>
                 <span class="o_bi_number text-muted" title="Share of the first step"
-                      t-esc="share(row.total, data.rows[0].total)"/>
+                      t-out="this.share(row.total, this.data.rows[0].total)"/>
             </div>
         </div>
     </t>
@@ -128,15 +128,15 @@
             <table class="table table-sm table-hover mb-0">
                 <thead>
                     <tr>
-                        <th t-foreach="data.list_columns" t-as="column" t-key="column.name"
-                            t-att-class="{ 'o_bi_number': isNumeric(column) }" t-esc="column.label"/>
+                        <th t-foreach="this.data.list_columns" t-as="column" t-key="column.name"
+                            t-att-class="{ 'o_bi_number': this.isNumeric(column) }" t-out="column.label"/>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr t-foreach="data.records" t-as="record" t-key="record.id" class="o_bi_row"
+                    <tr t-foreach="this.data.records" t-as="record" t-key="record.id" class="o_bi_row"
                         t-on-click="() => this.openRecord(record.id)">
-                        <td t-foreach="data.list_columns" t-as="column" t-key="column.name"
-                            t-att-class="{ 'o_bi_number': isNumeric(column) }" t-esc="formatCell(record, column)"/>
+                        <td t-foreach="this.data.list_columns" t-as="column" t-key="column.name"
+                            t-att-class="{ 'o_bi_number': this.isNumeric(column) }" t-out="this.formatCell(record, column)"/>
                     </tr>
                 </tbody>
             </table>
@@ -146,16 +146,16 @@
     <t t-name="raytech_bi_dashboard.Calendar">
         <div class="o_bi_calendar flex-grow-1 d-flex flex-column">
             <div class="d-flex align-items-center gap-1 mb-2">
-                <strong class="flex-grow-1 text-capitalize" t-esc="state.title"/>
+                <strong class="flex-grow-1 text-capitalize" t-out="this.state.title"/>
                 <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.move('prev')"
-                        title="Previous month" aria-label="Previous month"><i class="fa fa-chevron-left"/></button>
+                        title="Previous month" aria-label="Previous month"><i class="oi" data-icon="chevron_left"/></button>
                 <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.move('today')">Today</button>
                 <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.move('next')"
-                        title="Next month" aria-label="Next month"><i class="fa fa-chevron-right"/></button>
+                        title="Next month" aria-label="Next month"><i class="oi" data-icon="chevron_right"/></button>
             </div>
-            <div t-if="state.error" class="text-danger small" t-esc="state.error"/>
-            <div class="o_bi_calendar_body flex-grow-1"><div t-ref="calendar"/></div>
-            <div t-if="state.more" class="small text-muted">Not every record of this month is shown.</div>
+            <div t-if="this.state.error" class="text-danger small" t-out="this.state.error"/>
+            <div class="o_bi_calendar_body flex-grow-1"><div t-ref="this.ref"/></div>
+            <div t-if="this.state.more" class="small text-muted">Not every record of this month is shown.</div>
         </div>
     </t>
 </templates>

@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { ModelFieldSelector } from "@web/core/model_field_selector/model_field_selector";
@@ -12,20 +12,20 @@ import { FIELD_TYPES, TYPES, hasValue } from "./filter_value";
 export class BiFilterDialog extends Component {
     static template = "raytech_bi_dashboard.FilterDialog";
     static components = { Dialog, BiFilterEditor, ModelFieldSelector };
-    static props = {
-        filter: { type: [Object, { value: null }], optional: true },
-        lines: Array,
-        loadOptions: Function,
-        onSave: Function,
-        onRemove: Function,
-        close: Function,
-    };
+    props = useProps({
+        filter: t.or([t.object(), t.literal(null)]).optional(),
+        lines: t.array(),
+        loadOptions: t.function(),
+        onSave: t.function(),
+        onRemove: t.function(),
+        close: t.function(),
+    });
 
     setup() {
         this.notification = useService("notification");
         this.types = TYPES;
         const filter = this.props.filter || {};
-        this.state = useState({
+        this.state = proxy({
             name: filter.name || "",
             type: filter.type || "date",
             default: filter.default || null,

@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, onMounted, useState } from "@odoo/owl";
+import { Component, onMounted, proxy, t, useProps } from "@odoo/owl";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { useDebounced } from "@web/core/utils/timing";
 import { NUMBER_OPERATORS, PRESETS, TEXT_OPERATORS } from "./filter_value";
@@ -8,19 +8,19 @@ import { NUMBER_OPERATORS, PRESETS, TEXT_OPERATORS } from "./filter_value";
 /** Inputs for the value of one filter. Reports every change; the parent decides when to apply it. */
 export class BiFilterEditor extends Component {
     static template = "raytech_bi_dashboard.FilterEditor";
-    static props = {
-        type: String,
-        value: { type: [Object, { value: null }], optional: true },
-        loadOptions: Function,
+    props = useProps({
+        type: t.string(),
+        value: t.or([t.object(), t.literal(null)]).optional(),
+        loadOptions: t.function(),
         // (value, done): done is true when the choice needs no further input
-        onChange: Function,
-    };
+        onChange: t.function(),
+    });
 
     setup() {
         this.presets = PRESETS;
         this.operators = { number: NUMBER_OPERATORS, text: TEXT_OPERATORS }[this.props.type];
         const value = this.props.value || {};
-        this.state = useState({
+        this.state = proxy({
             preset: value.preset || "",
             from: value.from || "",
             to: value.to || "",

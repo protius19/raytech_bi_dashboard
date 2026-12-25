@@ -86,9 +86,9 @@ class TestAccess(BiCommon):
             seen.write({"line_ids": [(0, 0, {"widget_id": self.make(self.user_a).id})]})
 
     def test_viewer_rights_apply_to_data(self):
-        self.env["ir.rule"].create({
-            "name": "B sees Singapore only", "model_id": self.model.id,
-            "domain_force": f"[('ref', '=', 'bi-test'), ('country_id', '=', {self.country_sg.id})]"
+        self.env["ir.access"].create({
+            "name": "B sees Singapore only", "model_id": self.model.id, "operation": "crud",
+            "domain": f"[('ref', '=', 'bi-test'), ('country_id', '=', {self.country_sg.id})]"
                             " if user.login == 'bi_b' else [(1, '=', 1)]",
         })
         widget = self.make(self.user_a, access_type="all")

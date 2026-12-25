@@ -1,29 +1,30 @@
 /** @odoo-module **/
 
-import { Component, onWillUnmount, onWillStart, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, proxy, signal, t, useProps } from "@odoo/owl";
 import { loadBundle } from "@web/core/assets";
 import { deserializeDate, deserializeDateTime } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
+import { useLayoutEffect } from "@web/owl2/utils";
 
 const { DateTime } = luxon;
 
 /** Month calendar of one widget. Loads the records of the month on screen. */
 export class BiCalendar extends Component {
     static template = "raytech_bi_dashboard.Calendar";
-    static props = {
-        data: Object,
-        fetchEvents: Function,
-        onOpen: Function,
-    };
+    props = useProps({
+        data: t.object(),
+        fetchEvents: t.function(),
+        onOpen: t.function(),
+    });
 
     setup() {
-        this.ref = useRef("calendar");
-        this.state = useState({ title: "", error: "", more: false });
+        this.ref = signal.ref();
+        this.state = proxy({ title: "", error: "", more: false });
         this.calendar = null;
         onWillStart(async () => {
             await loadBundle("web.fullcalendar_lib");
         });
-        useEffect(
+        useLayoutEffect(
             () => {
                 this.renderCalendar();
                 return () => this.destroyCalendar();
@@ -40,7 +41,7 @@ export class BiCalendar extends Component {
 
     renderCalendar() {
         // Dates are passed as the user's local time without a zone, so the calendar shows them unchanged.
-        this.calendar = new window.FullCalendar.Calendar(this.ref.el, {
+        this.calendar = new window.FullCalendar.Calendar(this.ref(), {
             initialView: "dayGridMonth",
             headerToolbar: false,
             height: "100%",

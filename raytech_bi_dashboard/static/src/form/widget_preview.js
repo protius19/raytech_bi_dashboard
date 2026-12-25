@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { KeepLast } from "@web/core/utils/concurrency";
@@ -26,12 +26,12 @@ const getId = (value) => (Array.isArray(value) ? value[0] : value?.id ?? value);
 export class BiWidgetPreview extends Component {
     static template = "raytech_bi_dashboard.WidgetPreview";
     static components = { BiWidgetView };
-    static props = { ...standardWidgetProps };
+    props = useProps(standardWidgetProps);
 
     setup() {
         this.orm = useService("orm");
         this.keepLast = new KeepLast();
-        this.state = useState({ data: null, hint: "" });
+        this.state = proxy({ data: null, hint: "" });
         this.lastValues = null;
         this.loadSoon = useDebounced((values) => this.load(values), 300);
         useRecordObserver((record) => {

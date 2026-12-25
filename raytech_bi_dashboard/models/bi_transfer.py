@@ -4,8 +4,6 @@ Nothing in a file depends on ids of the database it came from. Models and fields
 Records in the filter of a widget are written with their external id and name, and looked up again on import.
 """
 import ast
-import base64
-import binascii
 import json
 import logging
 
@@ -238,7 +236,7 @@ class BiDashboard(models.Model):
         """The dashboards as data for a file, with the widgets the current user may see."""
         self.check_access("read")
         lines = {dashboard: dashboard._get_visible_lines() for dashboard in self}
-        widgets = self.env["raytech.bi.dashboard.line"].union(*lines.values()).widget_id
+        widgets = self.env["raytech.bi.dashboard.line"].union(lines.values()).widget_id
         numbers = {widget: number for number, widget in enumerate(widgets, 1)}
         return {
             "format": FILE_FORMAT,
@@ -361,11 +359,7 @@ class BiDashboardImport(models.TransientModel):
         self.ensure_one()
         if not self.file:
             raise UserError(_("Choose a file first."))
-        try:
-            content = base64.b64decode(self.file)
-        except binascii.Error as error:
-            raise UserError(_("The file could not be read. Choose it again.")) from error
-        dashboards, problems = self.env["raytech.bi.dashboard"]._import_file(content)
+        dashboards, problems = self.env["raytech.bi.dashboard"]._import_file(self.file.content)
         if not problems:
             return self._open(dashboards)
         self.write({"file": False, "dashboard_ids": [(6, 0, dashboards.ids)], "problems": "\n".join(problems)})

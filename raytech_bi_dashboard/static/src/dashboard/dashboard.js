@@ -1,6 +1,16 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onWillStart, onWillUnmount, onWillUpdateProps, useRef, useState } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onWillStart,
+    onWillUnmount,
+    onWillUpdateProps,
+    proxy,
+    signal,
+    t,
+    useProps,
+} from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { browser } from "@web/core/browser/browser";
@@ -10,7 +20,7 @@ import { KeepLast } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { useSortable } from "@web/core/utils/sortable_owl";
 import { Layout } from "@web/search/layout";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { BiFilterPill } from "../filter/filter_bar";
 import { BiFilterDialog } from "../filter/filter_dialog";
@@ -39,22 +49,22 @@ const TICK = 5000;
 export class BiWidgetCard extends Component {
     static template = "raytech_bi_dashboard.WidgetCard";
     static components = { BiPopover, BiWidgetView };
-    static props = {
-        line: Object,
-        editing: Boolean,
-        refreshKey: Number,
+    props = useProps({
+        line: t.object(),
+        editing: t.boolean(),
+        refreshKey: t.number(),
         // {filter id: value} of the filters that apply to this widget
-        filters: Object,
-        canExport: Boolean,
-        onChange: Function,
-        onRemove: Function,
-    };
+        filters: t.object(),
+        canExport: t.boolean(),
+        onChange: t.function(),
+        onRemove: t.function(),
+    });
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.keepLast = new KeepLast();
-        this.state = useState({ data: null, loading: false, showTable: false });
+        this.state = proxy({ data: null, loading: false, showTable: false });
         this.widths = WIDTHS;
         this.heights = HEIGHTS;
         // Not awaited: the dashboard appears first, the numbers follow.
@@ -151,14 +161,14 @@ export class BiWidgetCard extends Component {
 export class BiDashboard extends Component {
     static template = "raytech_bi_dashboard.Dashboard";
     static components = { Layout, BiFilterPill, BiWidgetCard };
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.dialog = useService("dialog");
-        this.gridRef = useRef("grid");
-        this.state = useState({
+        this.gridRef = signal.ref();
+        this.state = proxy({
             dashboard: null,
             editing: false,
             refreshKey: 0,

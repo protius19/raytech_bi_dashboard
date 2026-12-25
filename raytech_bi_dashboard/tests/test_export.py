@@ -1,7 +1,6 @@
 import json
 from datetime import date
 
-from odoo import http
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
 
@@ -63,7 +62,7 @@ class TestExport(BiCommon, HttpCase):
 
         def fetch(file_format):
             return self.url_open("/raytech_bi_dashboard/export", data={
-                "data": json.dumps({**params, "format": file_format}), "csrf_token": self.csrf()})
+                "data": json.dumps({**params, "format": file_format}), "csrf_token": self.csrf_token()})
 
         response = fetch("csv")
         self.assertEqual(response.status_code, 200)
@@ -72,6 +71,3 @@ class TestExport(BiCommon, HttpCase):
         response = fetch("xlsx")
         self.assertEqual(response.content[:2], b"PK")
         self.assertIn(".xlsx", response.headers["Content-Disposition"])
-
-    def csrf(self):
-        return http.Request.csrf_token(self)
