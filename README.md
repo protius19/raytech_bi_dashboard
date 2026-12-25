@@ -1,4 +1,4 @@
-# BI Dashboard for Odoo
+# BI Dashboard for Odoo 18
 
 Build dashboards with 18 widget types from any Odoo model, and filter them at once.
 

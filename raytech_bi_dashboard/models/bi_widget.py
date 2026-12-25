@@ -194,7 +194,7 @@ class BiWidget(models.Model):
         names = [
             name for name, model in self.env.items()
             if not model._abstract and not model._transient
-            and model.check_access_rights("read", raise_exception=False)
+            and model.has_access("read")
         ]
         self.available_model_ids = self.env["ir.model"].sudo().search([("model", "in", names)]).ids
 
@@ -229,7 +229,7 @@ class BiWidget(models.Model):
             base = field.base_field
             if field.type in GROUPABLE_TYPES and (base.column_type or field.type == "many2many") and name != "id":
                 groupable.append(name)
-            if field.type in MEASURE_TYPES and base.column_type and field.group_operator:
+            if field.type in MEASURE_TYPES and base.column_type and field.aggregator:
                 measurable.append(name)
         return groupable, measurable
 
@@ -419,12 +419,11 @@ class BiWidget(models.Model):
 
     def _check_can_view(self):
         self.ensure_one()
-        self.check_access_rights("read")
-        self.check_access_rule("read")
+        self.check_access("read")
 
     @api.model
     def _new_for_preview(self, vals):
-        self.check_access_rights("create")
+        self.browse().check_access("create")
         allowed = {
             "name", "model_id", "domain", "chart_type", "aggregator", "measure_id", "groupby_id",
             "groupby_interval", "column_id", "column_interval", "sort_by", "row_limit", "stacked", "horizontal",
@@ -474,7 +473,7 @@ class BiWidget(models.Model):
         if self.chart_type == "text":
             return {"chart_type": "text", "text": self.text_content or ""}
         Model = self.env[self.model_name]
-        Model.check_access_rights("read")
+        Model.check_access("read")
         extra = extra or {}
         domain = expression.AND([self._eval_domain(), extra.get("domain") or []])
         data = {
@@ -734,7 +733,7 @@ class BiWidget(models.Model):
         if self.chart_type == "list":
             self._validate_configuration()
             Model = self.env[self.model_name]
-            Model.check_access_rights("read")
+            Model.check_access("read")
             domain = expression.AND([self._eval_domain(), (extra or {}).get("domain") or []])
             data = self._get_list_data(Model, domain, maximum=MAX_EXPORT)
             columns = data["list_columns"]

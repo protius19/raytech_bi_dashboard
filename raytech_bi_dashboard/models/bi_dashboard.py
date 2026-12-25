@@ -71,8 +71,7 @@ class BiDashboard(models.Model):
         return result
 
     def unlink(self):
-        self.check_access_rights("unlink")
-        self.check_access_rule("unlink")
+        self.check_access("unlink")
         self._remove_menu()
         return super().unlink()
 
@@ -148,8 +147,7 @@ class BiDashboard(models.Model):
     def get_dashboard(self):
         """Layout of the dashboard, with only the widgets the current user may see."""
         self.ensure_one()
-        self.check_access_rights("read")
-        self.check_access_rule("read")
+        self.check_access("read")
         lines = self._get_visible_lines()
         return {
             "id": self.id,
@@ -194,8 +192,7 @@ class BiDashboard(models.Model):
         :param vals: name, filter_type, default_value, and maps: {line id: path of a field, or False}
         """
         self.ensure_one()
-        self.check_access_rights("write")
-        self.check_access_rule("write")
+        self.check_access("write")
         Filter = self.env["raytech.bi.dashboard.filter"]
         values = {key: vals[key] for key in ("name", "filter_type", "default_value") if key in vals}
         lines = self._get_visible_lines()
@@ -222,16 +219,14 @@ class BiDashboard(models.Model):
 
     def remove_filter(self, filter_id):
         self.ensure_one()
-        self.check_access_rights("write")
-        self.check_access_rule("write")
+        self.check_access("write")
         self.env["raytech.bi.dashboard.filter"].search([
             ("id", "=", filter_id), ("dashboard_id", "=", self.id)]).unlink()
 
     def get_filter_options(self, maps, search=""):
         """Values to choose from in a text filter, collected from the fields it is connected to."""
         self.ensure_one()
-        self.check_access_rights("read")
-        self.check_access_rule("read")
+        self.check_access("read")
         options, done = set(), set()
         for line in self._get_visible_lines():
             path = maps.get(str(line.id))
@@ -267,8 +262,7 @@ class BiDashboardLine(models.Model):
 
     def _open_widget(self):
         self.ensure_one()
-        self.check_access_rights("read")
-        self.check_access_rule("read")
+        self.check_access("read")
         self.widget_id._check_can_view()
         return self.widget_id
 

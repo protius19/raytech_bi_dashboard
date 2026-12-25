@@ -27,21 +27,21 @@
                     <notebook>
                         <page string="Widgets" name="widgets">
                             <field name="line_ids">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="widget_id"/>
                                     <field name="width"/>
                                     <field name="height"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Filters" name="filters">
                             <field name="filter_ids">
-                                <tree create="0" editable="bottom">
+                                <list create="0" editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="name"/>
                                     <field name="filter_type" readonly="1"/>
-                                </tree>
+                                </list>
                             </field>
                             <p class="text-muted">Open the dashboard to add filters and to connect them to its widgets.</p>
                         </page>
@@ -69,35 +69,33 @@
         <field name="arch" type="xml">
             <kanban action="action_open" type="object">
                 <templates>
-                    <t t-name="kanban-menu">
+                    <t t-name="menu">
                         <a role="menuitem" type="edit" class="dropdown-item">Settings</a>
                         <a role="menuitem" type="delete" class="dropdown-item"
                            groups="raytech_bi_dashboard.group_bi_admin">Delete</a>
                     </t>
-                    <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click">
-                            <strong class="fs-5"><field name="name"/></strong>
-                            <div class="text-muted"><field name="description"/></div>
-                            <div class="mt-2"><field name="widget_count"/> widgets</div>
-                        </div>
+                    <t t-name="card">
+                        <strong class="fs-5"><field name="name"/></strong>
+                        <div class="text-muted"><field name="description"/></div>
+                        <div class="mt-2"><field name="widget_count"/> widgets</div>
                     </t>
                 </templates>
             </kanban>
         </field>
     </record>
 
-    <record id="view_bi_dashboard_tree" model="ir.ui.view">
-        <field name="name">raytech.bi.dashboard.tree</field>
+    <record id="view_bi_dashboard_list" model="ir.ui.view">
+        <field name="name">raytech.bi.dashboard.list</field>
         <field name="model">raytech.bi.dashboard</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="description"/>
                 <field name="widget_count" string="Widgets"/>
                 <field name="menu_id" optional="show" groups="raytech_bi_dashboard.group_bi_admin"/>
                 <button name="action_open" type="object" string="Open" icon="fa-bar-chart"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -115,7 +113,7 @@
     <record id="action_bi_dashboard" model="ir.actions.act_window">
         <field name="name">Dashboards</field>
         <field name="res_model">raytech.bi.dashboard</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create your first dashboard</p>
             <p>Put the widgets you look at together on one page.</p>

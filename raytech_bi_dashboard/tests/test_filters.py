@@ -45,7 +45,7 @@ class TestFilters(BiCommon):
             (None, "P1 P2 P3 P4"),
         ):
             with self.subTest(value=value):
-                self.assertEqual(self.names("date", "date", value), expected)
+                self.assertEqual(self.names("date", "x_date", value), expected)
 
     def test_datetime_uses_the_day_of_the_viewer(self):
         for partner, moment in zip(self.partners, ("2026-04-10 16:59:00", "2026-04-10 17:01:00",
@@ -100,11 +100,11 @@ class TestFilters(BiCommon):
         dashboard = self.dashboard(by_date, by_create, free)
         lines = dashboard.line_ids
         filter_id = dashboard.save_filter(False, {"name": "Date", "filter_type": "date", "maps": {
-            str(lines[0].id): "date", str(lines[1].id): "create_date"}})
+            str(lines[0].id): "x_date", str(lines[1].id): "create_date"}})
         values = {str(filter_id): {"from": "2026-01-01", "to": "2026-01-31"}}
         self.assertEqual([line.get_data(values)["grand_total"] for line in lines], [2, 0, 4])
         info = dashboard.get_dashboard()["filters"]
-        self.assertEqual(info[0]["maps"], {lines[0].id: "date", lines[1].id: "create_date"})
+        self.assertEqual(info[0]["maps"], {lines[0].id: "x_date", lines[1].id: "create_date"})
 
     def test_filters_are_combined(self):
         dashboard = self.dashboard(self.make())
@@ -118,11 +118,11 @@ class TestFilters(BiCommon):
 
     @freeze_time("2026-04-20")
     def test_date_filter_replaces_the_period_of_a_number(self):
-        widget = self.make(chart_type="kpi", period="month", date_id=self.field("date"))
+        widget = self.make(chart_type="kpi", period="month", date_id=self.field("x_date"))
         dashboard = self.dashboard(widget)
         line = dashboard.line_ids
         self.assertEqual(line.get_data()["value"], 1)
-        filter_id = str(dashboard.save_filter(False, {"name": "D", "filter_type": "date", "maps": {str(line.id): "date"}}))
+        filter_id = str(dashboard.save_filter(False, {"name": "D", "filter_type": "date", "maps": {str(line.id): "x_date"}}))
         data = line.get_data({filter_id: {"from": "2026-01-15", "to": "2026-01-24"}})
         self.assertEqual((data["value"], data["previous"]["value"], data["period"]), (1, 1, "custom"))
         data = line.get_data({filter_id: {"preset": "last_quarter"}})
@@ -133,17 +133,17 @@ class TestFilters(BiCommon):
 
     @freeze_time("2026-04-10")
     def test_running_period_is_compared_with_the_same_days(self):
-        self.partners[2].date = date(2026, 3, 25)
-        self.partners[0].date, self.partners[1].date = date(2026, 3, 9), date(2026, 4, 2)
-        widget = self.make(chart_type="kpi", period="month", date_id=self.field("date"))
+        self.partners[2].x_date = date(2026, 3, 25)
+        self.partners[0].x_date, self.partners[1].x_date = date(2026, 3, 9), date(2026, 4, 2)
+        widget = self.make(chart_type="kpi", period="month", date_id=self.field("x_date"))
         dashboard = self.dashboard(widget)
         filter_id = dashboard.save_filter(False, {
-            "name": "D", "filter_type": "date", "maps": {str(dashboard.line_ids.id): "date"}})
+            "name": "D", "filter_type": "date", "maps": {str(dashboard.line_ids.id): "x_date"}})
         data = dashboard.line_ids.get_data({str(filter_id): {"preset": "this_month"}})
         self.assertEqual((data["value"], data["previous"]["value"]), (1, 1))
 
     def test_calendar_and_filters(self):
-        dashboard = self.dashboard(self.make(chart_type="calendar", date_id=self.field("date")))
+        dashboard = self.dashboard(self.make(chart_type="calendar", date_id=self.field("x_date")))
         line = dashboard.line_ids
         filter_id = dashboard.save_filter(False, {"name": "N", "filter_type": "text", "maps": {str(line.id): "name"}})
         events = line.get_events("2026-01-01", "2026-02-01", {str(filter_id): {"op": "in", "values": ["P2"]}})["events"]
@@ -152,7 +152,7 @@ class TestFilters(BiCommon):
     def test_wrong_values_and_fields(self):
         dashboard = self.dashboard(self.make())
         line = dashboard.line_ids
-        for filter_type, path in (("date", "name"), ("number", "date"), ("text", "partner_latitude"),
+        for filter_type, path in (("date", "name"), ("number", "x_date"), ("text", "partner_latitude"),
                                   ("text", "nothing"), ("text", "country_id.nothing"), ("text", "name.code")):
             with self.subTest(path=path), self.assertRaises(UserError):
                 dashboard.save_filter(False, {"name": "F", "filter_type": filter_type, "maps": {str(line.id): path}})
@@ -171,10 +171,10 @@ class TestFilters(BiCommon):
             "name": "F", "filter_type": "text", "default_value": {"op": "in", "values": ["P1"]},
             "maps": {str(first.id): "name", str(second.id): "name"}})
         dashboard.save_filter(filter_id, {
-            "name": "G", "filter_type": "date", "default_value": False, "maps": {str(first.id): "date"}})
+            "name": "G", "filter_type": "date", "default_value": False, "maps": {str(first.id): "x_date"}})
         info = dashboard.get_dashboard()["filters"]
         self.assertEqual(info, [
-            {"id": filter_id, "name": "G", "type": "date", "default": None, "maps": {first.id: "date"}}])
+            {"id": filter_id, "name": "G", "type": "date", "default": None, "maps": {first.id: "x_date"}}])
         dashboard.remove_filter(filter_id)
         self.assertFalse(dashboard.get_dashboard()["filters"])
 
@@ -191,9 +191,9 @@ class TestFilters(BiCommon):
         dashboard.invalidate_recordset()
         self.assertEqual(dashboard.get_dashboard()["filters"][0]["maps"], {first.id: "city", second.id: "name"})
         # a field of the wrong type is of no use to anybody
-        other.save_filter(filter_id, {"name": "F2", "filter_type": "date", "maps": {str(first.id): "date"}})
+        other.save_filter(filter_id, {"name": "F2", "filter_type": "date", "maps": {str(first.id): "x_date"}})
         dashboard.invalidate_recordset()
-        self.assertEqual(dashboard.get_dashboard()["filters"][0]["maps"], {first.id: "date"})
+        self.assertEqual(dashboard.get_dashboard()["filters"][0]["maps"], {first.id: "x_date"})
         with self.assertRaises(AccessError):
             second.with_user(self.user_b).get_data()
 

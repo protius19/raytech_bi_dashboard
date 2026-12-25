@@ -24,7 +24,7 @@ class TestTypes(BiCommon):
         needs = {
             "gauge": {"target_value": 10},
             "list": {"field_ids": self.columns("name")},
-            "calendar": {"date_id": self.field("date")},
+            "calendar": {"date_id": self.field("x_date")},
             "text": {"text_content": "Hello"},
         }
         for chart_type, _label in CHART_TYPES:
@@ -59,7 +59,7 @@ class TestTypes(BiCommon):
 
     def test_leftovers_of_another_type_are_ignored(self):
         widget = self.make(chart_type="bar", **self.lat("avg"))
-        widget.write({"chart_type": "calendar", "date_id": self.field("date")})
+        widget.write({"chart_type": "calendar", "date_id": self.field("x_date")})
         self.assertNotIn("error", widget.get_data())
 
     def test_selection_keeps_the_order_of_its_options(self):
@@ -78,16 +78,16 @@ class TestTypes(BiCommon):
         self.assertEqual(len(data["measures"]), 3)
 
     def test_combo_keeps_empty_periods(self):
-        data = self.make(chart_type="combo", groupby_id=self.field("date"), sort_by="label", **self.second(),
-                         domain="[('ref', '=', 'bi-test'), ('date', '!=', False)]").get_data()
+        data = self.make(chart_type="combo", groupby_id=self.field("x_date"), sort_by="label", **self.second(),
+                         domain="[('ref', '=', 'bi-test'), ('x_date', '!=', False)]").get_data()
         self.assertEqual([(row["total"], row["extra"][0]) for row in data["rows"]], [(2, 30), (0, 0), (0, 0), (1, 40)])
 
     @freeze_time("2026-04-11 10:00:00")
     def test_kpi_compares_the_same_stretch(self):
         P = self.env["res.partner"]
-        P.create([{"name": day, "ref": "bi-kpi", "date": day} for day in (
+        P.create([{"name": day, "ref": "bi-kpi", "x_date": day} for day in (
             "2026-04-01", "2026-04-11", "2026-04-12", "2026-03-01", "2026-03-11", "2026-03-12", "2026-03-31")])
-        widget = self.make(chart_type="kpi", period="month", date_id=self.field("date"), domain="[('ref', '=', 'bi-kpi')]")
+        widget = self.make(chart_type="kpi", period="month", date_id=self.field("x_date"), domain="[('ref', '=', 'bi-kpi')]")
         data = widget.get_data()
         self.assertEqual((data["value"], data["previous"]["value"]), (2, 2))
         self.assertEqual(P.search_count(data["domain"]), 2)
@@ -106,16 +106,16 @@ class TestTypes(BiCommon):
 
     def test_gauge_counts_only_the_period(self):
         with freeze_time("2026-01-15"):
-            data = self.make(chart_type="gauge", target_value=60, period="month", date_id=self.field("date"),
+            data = self.make(chart_type="gauge", target_value=60, period="month", date_id=self.field("x_date"),
                              **self.lat()).get_data()
         self.assertEqual((data["value"], data["target"]), (10, 60))
 
     def test_list(self):
         widget = self.make(chart_type="list", row_limit=3, order_id=self.field("partner_latitude"), order_desc=True,
-                           field_ids=self.columns("name", "country_id", "category_id", "type", "date"))
+                           field_ids=self.columns("name", "country_id", "category_id", "type", "x_date"))
         data = widget.get_data()
         self.assertEqual([column["name"] for column in data["list_columns"]],
-                         ["name", "country_id", "category_id", "type", "date"])
+                         ["name", "country_id", "category_id", "type", "x_date"])
         self.assertEqual([record["name"] for record in data["records"]], ["P3", "P2", "P1"])
         self.assertTrue(data["more_records"])
         self.assertEqual(data["records"][2]["category_id"], "BI Blue, BI Red")
@@ -131,7 +131,7 @@ class TestTypes(BiCommon):
         self.assertEqual(list(widget.with_user(self.user_b).get_data()), ["error"])
 
     def test_calendar(self):
-        widget = self.make(self.user_a, chart_type="calendar", date_id=self.field("date"))
+        widget = self.make(self.user_a, chart_type="calendar", date_id=self.field("x_date"))
         events = widget.get_events("2026-01-01", "2026-02-01")["events"]
         self.assertEqual([(e["title"], e["start"]) for e in events], [("P1", "2026-01-10"), ("P2", "2026-01-20")])
         self.assertEqual(widget.get_events("2026-02-01", "2026-03-01")["events"], [])
@@ -140,11 +140,11 @@ class TestTypes(BiCommon):
 
     def test_calendar_with_end_date(self):
         today = datetime.now()
-        widget = self.make(chart_type="calendar", date_id=self.field("date"), date_end_id=self.field("create_date"))
+        widget = self.make(chart_type="calendar", date_id=self.field("x_date"), date_end_id=self.field("create_date"))
         first = (today - timedelta(days=1)).strftime("%Y-%m-%d")
         last = (today + timedelta(days=2)).strftime("%Y-%m-%d")
         titles = [event["title"] for event in widget.get_events(first, last)["events"]]
-        expected = self.partners.filtered(lambda p: p.date and p.date <= today.date()).sorted("date").mapped("name")
+        expected = self.partners.filtered(lambda p: p.x_date and p.x_date <= today.date()).sorted("x_date").mapped("name")
         self.assertEqual(titles, expected)
 
     def test_columns_follow_widget_access(self):
@@ -161,6 +161,6 @@ class TestTypes(BiCommon):
         vals = self.widget_vals(chart_type="list", row_limit=10, field_ids=self.columns("name", "city"))
         data = Widget.preview_data(vals)
         self.assertEqual([column["name"] for column in data["list_columns"]], ["name", "city"])
-        vals = self.widget_vals(chart_type="calendar", date_id=self.field("date"))
+        vals = self.widget_vals(chart_type="calendar", date_id=self.field("x_date"))
         self.assertEqual(len(Widget.preview_events(vals, "2026-01-01", "2026-02-01")["events"]), 2)
         self.assertIn("error", Widget.preview_events({"chart_type": "calendar"}, "2026-01-01", "2026-02-01"))

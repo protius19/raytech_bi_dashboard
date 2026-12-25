@@ -46,22 +46,22 @@ class TestData(BiCommon):
         self.assertEqual(data["grand_total"], 75)
 
     def test_periods_without_records_are_shown(self):
-        data = self.make(groupby_id=self.field("date"), sort_by="label",
-                         domain="[('ref', '=', 'bi-test'), ('date', '!=', False)]").get_data()
+        data = self.make(groupby_id=self.field("x_date"), sort_by="label",
+                         domain="[('ref', '=', 'bi-test'), ('x_date', '!=', False)]").get_data()
         self.assertEqual([row["total"] for row in data["rows"]], [2, 0, 0, 1])
 
     def test_date_limit_keeps_latest(self):
-        data = self.make(groupby_id=self.field("date"), sort_by="label", row_limit=2,
-                         domain="[('ref', '=', 'bi-test'), ('date', '!=', False)]").get_data()
+        data = self.make(groupby_id=self.field("x_date"), sort_by="label", row_limit=2,
+                         domain="[('ref', '=', 'bi-test'), ('x_date', '!=', False)]").get_data()
         self.assertEqual([row["total"] for row in data["rows"]], [0, 1])
 
     def test_wrong_date_does_not_explode(self):
-        self.partners[0].date = "0202-01-01"
-        data = self.make(groupby_id=self.field("date"), groupby_interval="day", sort_by="label", row_limit=500).get_data()
+        self.partners[0].x_date = "0202-01-01"
+        data = self.make(groupby_id=self.field("x_date"), groupby_interval="day", sort_by="label", row_limit=500).get_data()
         self.assertLess(len(data["rows"]), 10)
 
     def test_date_as_columns(self):
-        data = self.make(chart_type="pivot", column_id=self.field("date"), column_interval="quarter").get_data()
+        data = self.make(chart_type="pivot", column_id=self.field("x_date"), column_interval="quarter").get_data()
         self.assertEqual(sum(sum(v or 0 for v in cells) for cells in data["cells"]), 4)
 
     def test_donut_folds_small_slices(self):
@@ -84,7 +84,7 @@ class TestData(BiCommon):
 
     def test_group_domains_match_their_totals(self):
         """Opening the records behind a bar gives exactly the counted records."""
-        for name in ("country_id", "category_id", "type", "date", "create_date", "is_company", "city", "color"):
+        for name in ("country_id", "category_id", "type", "x_date", "create_date", "is_company", "city", "color"):
             data = self.make(groupby_id=self.field(name)).get_data()
             self.assertNotIn("error", data, name)
             for row in data["rows"]:

@@ -16,14 +16,16 @@ class BiCommon(TransactionCase):
         cls.tags = cls.env["res.partner.category"].create([{"name": "BI Red"}, {"name": "BI Blue"}])
         cls.country_id = cls.env.ref("base.id")
         cls.country_sg = cls.env.ref("base.sg")
+        cls.env["ir.model.fields"].create({
+            "name": "x_date", "field_description": "Test Date", "model_id": cls.model.id, "ttype": "date"})
         P = cls.env["res.partner"]
         # color is the only stored number on a partner without other modules; ref marks our records
         cls.partners = P.create([
-            {"name": "P1", "ref": "bi-test", "country_id": cls.country_id.id, "type": "contact", "date": "2026-01-10",
+            {"name": "P1", "ref": "bi-test", "country_id": cls.country_id.id, "type": "contact", "x_date": "2026-01-10",
              "partner_latitude": 10, "category_id": [(6, 0, cls.tags.ids)]},
-            {"name": "P2", "ref": "bi-test", "country_id": cls.country_id.id, "type": "invoice", "date": "2026-01-20",
+            {"name": "P2", "ref": "bi-test", "country_id": cls.country_id.id, "type": "invoice", "x_date": "2026-01-20",
              "partner_latitude": 20, "category_id": [(6, 0, cls.tags[:1].ids)]},
-            {"name": "P3", "ref": "bi-test", "country_id": cls.country_sg.id, "type": "contact", "date": "2026-04-05",
+            {"name": "P3", "ref": "bi-test", "country_id": cls.country_sg.id, "type": "contact", "x_date": "2026-04-05",
              "partner_latitude": 40},
             {"name": "P4", "ref": "bi-test", "type": "contact", "partner_latitude": 5},
         ])

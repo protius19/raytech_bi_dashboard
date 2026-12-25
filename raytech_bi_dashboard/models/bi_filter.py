@@ -120,7 +120,7 @@ class BiDashboardFilter(models.Model):
         Model = self.env[model_name]
         names = (path or "").split(".")
         for position, name in enumerate(names):
-            Model.check_access_rights("read")
+            Model.check_access("read")
             description = Model.fields_get([name], ["type", "searchable"]).get(name)
             field = Model._fields.get(name)
             if not field or not description or not description.get("searchable"):

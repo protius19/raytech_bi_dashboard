@@ -1,6 +1,6 @@
 {
     "name": "BI Dashboard",
-    "version": "17.0.1.2.0",
+    "version": "18.0.1.2.0",
     "summary": "Dashboards from any Odoo model: 18 widget types, filters per dashboard, Excel, CSV and PDF, access per user and group",
     "author": "Raytech Consultant",
     "website": "https://raytech.id",

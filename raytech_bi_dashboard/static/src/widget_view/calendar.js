@@ -1,11 +1,10 @@
 /** @odoo-module **/
 
 import { Component, onWillUnmount, onWillStart, useEffect, useRef, useState } from "@odoo/owl";
-import { loadCSS, loadJS } from "@web/core/assets";
+import { loadBundle } from "@web/core/assets";
 import { deserializeDate, deserializeDateTime } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
 
-const LIB = "/web/static/lib/fullcalendar";
 const { DateTime } = luxon;
 
 /** Month calendar of one widget. Loads the records of the month on screen. */
@@ -22,12 +21,7 @@ export class BiCalendar extends Component {
         this.state = useState({ title: "", error: "", more: false });
         this.calendar = null;
         onWillStart(async () => {
-            await loadJS(`${LIB}/core/main.js`);
-            await Promise.all([
-                loadJS(`${LIB}/daygrid/main.js`),
-                loadCSS(`${LIB}/core/main.css`),
-                loadCSS(`${LIB}/daygrid/main.css`),
-            ]);
+            await loadBundle("web.fullcalendar_lib");
         });
         useEffect(
             () => {
@@ -47,19 +41,18 @@ export class BiCalendar extends Component {
     renderCalendar() {
         // Dates are passed as the user's local time without a zone, so the calendar shows them unchanged.
         this.calendar = new window.FullCalendar.Calendar(this.ref.el, {
-            plugins: ["dayGrid"],
-            defaultView: "dayGridMonth",
-            header: false,
-            height: "parent",
+            initialView: "dayGridMonth",
+            headerToolbar: false,
+            height: "100%",
             timeZone: "UTC",
             now: DateTime.local().toISO({ includeOffset: false }),
             locale: luxon.Settings.defaultLocale,
-            dir: localization.direction,
+            direction: localization.direction,
             firstDay: this.props.data.week_start,
-            eventLimit: true,
+            dayMaxEvents: true,
             fixedWeekCount: false,
             displayEventTime: false,
-            datesRender: ({ view }) => {
+            datesSet: ({ view }) => {
                 this.state.title = DateTime.fromJSDate(view.currentStart, { zone: "utc" }).toFormat("LLLL yyyy");
             },
             events: async (info, success) => success(await this.loadEvents(info)),

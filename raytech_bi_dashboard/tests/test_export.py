@@ -32,7 +32,7 @@ class TestExport(BiCommon, HttpCase):
 
     def test_list_exports_every_record(self):
         fields = [(0, 0, {"field_id": self.field(name), "sequence": index})
-                  for index, name in enumerate(["name", "country_id", "date", "is_company", "partner_latitude"])]
+                  for index, name in enumerate(["name", "country_id", "x_date", "is_company", "partner_latitude"])]
         line = self.line(chart_type="list", row_limit=1, order_id=self.field("name"), order_desc=False, field_ids=fields)
         _name, _header, rows = line._get_export()
         self.assertEqual(rows[0], ["P1", "Indonesia", date(2026, 1, 10), "No", 10.0])

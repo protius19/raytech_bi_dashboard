@@ -89,11 +89,11 @@
                     </group>
                     <group string="Columns" invisible="chart_type != 'list' or not model_id">
                         <field name="field_ids" nolabel="1" colspan="2">
-                            <tree editable="bottom">
+                            <list editable="bottom">
                                 <field name="sequence" widget="handle"/>
                                 <field name="field_id" domain="[('id', 'in', parent.available_list_ids)]"
                                        options="{'no_create': True, 'no_open': True}"/>
-                            </tree>
+                            </list>
                         </field>
                     </group>
                     <group string="Filter" invisible="not model_id or chart_type == 'text'">
@@ -126,11 +126,11 @@
                         </page>
                         <page string="Dashboards" name="dashboards">
                             <field name="line_ids">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="dashboard_id"/>
                                     <field name="width"/>
                                     <field name="height"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
@@ -139,18 +139,18 @@
         </field>
     </record>
 
-    <record id="view_bi_widget_tree" model="ir.ui.view">
-        <field name="name">raytech.bi.widget.tree</field>
+    <record id="view_bi_widget_list" model="ir.ui.view">
+        <field name="name">raytech.bi.widget.list</field>
         <field name="model">raytech.bi.widget</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name"/>
                 <field name="chart_type"/>
                 <field name="model_id"/>
                 <field name="groupby_id" optional="show"/>
                 <field name="user_id" widget="many2one_avatar_user"/>
                 <field name="access_type" optional="show"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -161,14 +161,12 @@
             <kanban>
                 <field name="chart_type"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click">
-                            <strong><field name="name"/></strong>
-                            <div class="text-muted"><field name="model_id"/></div>
-                            <div class="d-flex justify-content-between mt-2">
-                                <field name="chart_type"/>
-                                <field name="user_id" widget="many2one_avatar_user"/>
-                            </div>
+                    <t t-name="card">
+                        <strong><field name="name"/></strong>
+                        <div class="text-muted"><field name="model_id"/></div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <field name="chart_type"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
                         </div>
                     </t>
                 </templates>
@@ -199,7 +197,7 @@
     <record id="action_bi_widget" model="ir.actions.act_window">
         <field name="name">Widgets</field>
         <field name="res_model">raytech.bi.widget</field>
-        <field name="view_mode">tree,kanban,form</field>
+        <field name="view_mode">list,kanban,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create your first widget</p>
             <p>Choose a data source, filter it, and show it as a chart, a number, a table or a calendar.</p>
