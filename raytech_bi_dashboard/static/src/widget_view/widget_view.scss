@@ -1,5 +1,6 @@
 .o_bi_view {
     min-height: 0;
+    container-type: inline-size;
 
     .o_bi_message {
         flex: 1 1 auto;
@@ -88,6 +89,26 @@
         }
     }
 
+    // In a narrow card the shares stay next to the chart; the values are in its tooltips and its table.
+    @container (max-width: 400px) {
+        .o_bi_donut {
+            flex-wrap: nowrap;
+        }
+
+        .o_bi_donut_chart {
+            flex-basis: 170px;
+            height: 170px;
+        }
+
+        .o_bi_legend {
+            flex-basis: 130px;
+
+            .o_bi_number:not(:last-child) {
+                display: none;
+            }
+        }
+    }
+
     .o_bi_swatch {
         flex: 0 0 10px;
         height: 10px;
@@ -112,6 +133,99 @@
                 bottom: 0;
                 background-color: $o-view-background-color;
             }
+        }
+    }
+
+    .o_bi_row {
+        cursor: pointer;
+    }
+
+    .o_bi_text {
+        white-space: pre-wrap;
+    }
+
+    .o_bi_kpi {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 0;
+        cursor: pointer;
+    }
+
+    .o_bi_kpi_value {
+        font-size: 2.2rem;
+        font-weight: 600;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .o_bi_gauge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+    }
+
+    .o_bi_gauge_chart {
+        position: relative;
+        flex: 0 1 170px;
+        width: 100%;
+        max-width: 320px;
+        min-height: 60px;
+    }
+
+    .o_bi_gauge_value {
+        position: absolute;
+        inset: auto 0 0;
+        text-align: center;
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+
+    .o_bi_funnel {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.4rem;
+        min-height: 0;
+    }
+
+    .o_bi_funnel_step {
+        display: grid;
+        grid-template-columns: minmax(5rem, 2fr) 3fr auto 3.5rem;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .o_bi_funnel_track {
+        display: flex;
+        justify-content: center;
+    }
+
+    .o_bi_funnel_bar {
+        height: 28px;
+        min-width: 2px;
+        border-radius: 4px;
+    }
+
+    .o_bi_calendar {
+        min-height: 0;
+    }
+
+    .o_bi_calendar_body {
+        min-height: 0;
+
+        > div {
+            height: 100%;
+        }
+
+        .fc-event {
+            cursor: pointer;
+            border: 0;
+            padding: 0 4px;
+            background-color: #257de0;
+            color: #ffffff;
         }
     }
 }

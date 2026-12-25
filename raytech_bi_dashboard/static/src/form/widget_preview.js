@@ -13,7 +13,11 @@ import { BiWidgetView } from "../widget_view/widget_view";
 const PREVIEW_FIELDS = [
     "model_id", "domain", "chart_type", "aggregator", "measure_id", "groupby_id", "groupby_interval",
     "column_id", "column_interval", "sort_by", "row_limit", "stacked", "horizontal",
+    "aggregator2", "measure2_id", "aggregator3", "measure3_id", "second_axis", "date_id", "period", "higher_is_better",
+    "target_value", "order_id", "order_desc", "date_end_id", "text_content",
 ];
+const NUMBER_TYPES = ["kpi", "gauge"];
+const UNGROUPED_TYPES = [...NUMBER_TYPES, "list", "calendar", "text"];
 
 /** Shows the widget as it will look, while its form is being filled in. */
 export class BiWidgetPreview extends Component {
@@ -33,6 +37,9 @@ export class BiWidgetPreview extends Component {
                 const value = record.data[name];
                 values[name] = Array.isArray(value) ? value[0] : value;
             }
+            values.field_ids = record.data.field_ids.records
+                .filter((line) => line.data.field_id)
+                .map((line) => [0, 0, { field_id: line.data.field_id[0], sequence: line.data.sequence }]);
             const serialized = JSON.stringify(values);
             if (serialized === this.lastValues) {
                 return;
@@ -46,16 +53,41 @@ export class BiWidgetPreview extends Component {
     }
 
     getHint(values) {
+        const type = values.chart_type;
+        if (type === "text") {
+            return values.text_content ? "" : _t("Write the text to show.");
+        }
         if (!values.model_id) {
             return _t("Choose a data source to see a preview.");
         }
-        if (!values.groupby_id) {
+        if (!UNGROUPED_TYPES.includes(type) && !values.groupby_id) {
             return _t("Choose a field to group by.");
         }
-        if (values.aggregator !== "count" && !values.measure_id) {
+        const needsMeasure =
+            (!["list", "calendar"].includes(type) && values.aggregator !== "count" && !values.measure_id) ||
+            (["combo", "scatter", "bubble"].includes(type) && values.aggregator2 !== "count" && !values.measure2_id) ||
+            (type === "bubble" && values.aggregator3 !== "count" && !values.measure3_id);
+        if (needsMeasure) {
             return _t("Choose the field to calculate with.");
         }
+        if ((type === "calendar" || (NUMBER_TYPES.includes(type) && values.period)) && !values.date_id) {
+            return _t("Choose the date field.");
+        }
+        if (type === "gauge" && !(values.target_value > 0)) {
+            return _t("Set a target above zero.");
+        }
+        if (type === "list" && !values.field_ids.length) {
+            return _t("Add at least one column.");
+        }
         return "";
+    }
+
+    fetchEvents(dateFrom, dateTo) {
+        return this.orm.silent.call("raytech.bi.widget", "preview_events", [
+            JSON.parse(this.lastValues),
+            dateFrom,
+            dateTo,
+        ]);
     }
 
     async load(values) {

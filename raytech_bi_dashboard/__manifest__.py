@@ -1,7 +1,7 @@
 {
     "name": "BI Dashboard",
-    "version": "17.0.1.0.0",
-    "summary": "Build bar charts, donuts and pivot tables from any Odoo model and put them on dashboards",
+    "version": "17.0.1.1.0",
+    "summary": "Dashboards with 18 widget types from any Odoo model: charts, KPIs, gauges, pivots, lists and calendars",
     "author": "Raytech Consultant",
     "website": "https://raytech.id",
     "support": "mail@raytech.id",

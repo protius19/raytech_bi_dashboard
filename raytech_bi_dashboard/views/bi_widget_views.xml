@@ -13,41 +13,90 @@
                 <field name="available_model_ids" invisible="1"/>
                 <field name="available_groupby_ids" invisible="1"/>
                 <field name="available_measure_ids" invisible="1"/>
+                <field name="available_date_ids" invisible="1"/>
+                <field name="available_order_ids" invisible="1"/>
+                <field name="available_list_ids" invisible="1"/>
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title mb-3">
                         <label for="name"/>
                         <h1><field name="name" placeholder="e.g. Sales per customer"/></h1>
                     </div>
-                    <field name="chart_type" widget="radio" options="{'horizontal': true}" class="mb-3"/>
                     <group>
-                        <group string="Data">
+                        <group string="Widget">
+                            <field name="chart_type"/>
                             <field name="model_id" domain="[('id', 'in', available_model_ids)]"
-                                   options="{'no_create': True, 'no_open': True}" placeholder="e.g. Sales Order"/>
-                            <field name="aggregator"/>
+                                   options="{'no_create': True, 'no_open': True}" placeholder="e.g. Sales Order"
+                                   invisible="chart_type == 'text'" required="chart_type != 'text'"/>
+                            <field name="aggregator" invisible="chart_type in ('list', 'calendar', 'text')"/>
                             <field name="measure_id" domain="[('id', 'in', available_measure_ids)]"
                                    options="{'no_create': True, 'no_open': True}"
-                                   invisible="aggregator == 'count'" required="aggregator != 'count'"/>
+                                   invisible="aggregator == 'count' or chart_type in ('list', 'calendar', 'text')" required="aggregator != 'count' and chart_type not in ('list', 'calendar', 'text')"/>
+                            <field name="aggregator2" invisible="chart_type not in ('combo', 'scatter', 'bubble')"/>
+                            <field name="measure2_id" domain="[('id', 'in', available_measure_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="aggregator2 == 'count' or chart_type not in ('combo', 'scatter', 'bubble')" required="aggregator2 != 'count' and chart_type in ('combo', 'scatter', 'bubble')"/>
+                            <field name="aggregator3" invisible="chart_type != 'bubble'"/>
+                            <field name="measure3_id" domain="[('id', 'in', available_measure_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="aggregator3 == 'count' or chart_type != 'bubble'" required="aggregator3 != 'count' and chart_type == 'bubble'"/>
+                            <field name="target_value" invisible="chart_type != 'gauge'"/>
                         </group>
-                        <group string="Groups">
+                        <group string="Groups" invisible="chart_type not in ('bar', 'line', 'area', 'combo', 'donut', 'pie', 'polar', 'radar', 'funnel', 'scatter', 'bubble', 'pivot', 'heatmap')">
                             <field name="groupby_id" domain="[('id', 'in', available_groupby_ids)]"
-                                   options="{'no_create': True, 'no_open': True}" readonly="not model_id"/>
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="chart_type not in ('bar', 'line', 'area', 'combo', 'donut', 'pie', 'polar', 'radar', 'funnel', 'scatter', 'bubble', 'pivot', 'heatmap')" required="chart_type in ('bar', 'line', 'area', 'combo', 'donut', 'pie', 'polar', 'radar', 'funnel', 'scatter', 'bubble', 'pivot', 'heatmap')" readonly="not model_id"/>
                             <field name="groupby_interval" invisible="groupby_type not in ('date', 'datetime')"
-                                   required="groupby_type in ('date', 'datetime')"/>
+                                   required="groupby_type in ('date', 'datetime') and chart_type in ('bar', 'line', 'area', 'combo', 'donut', 'pie', 'polar', 'radar', 'funnel', 'scatter', 'bubble', 'pivot', 'heatmap')"/>
                             <field name="column_id"
                                    domain="[('id', 'in', available_groupby_ids), ('id', '!=', groupby_id)]"
                                    options="{'no_create': True, 'no_open': True}" readonly="not model_id"
-                                   invisible="chart_type == 'donut'"/>
+                                   invisible="chart_type not in ('bar', 'line', 'area', 'radar', 'pivot', 'heatmap')"/>
                             <field name="column_interval"
-                                   invisible="chart_type == 'donut' or column_type not in ('date', 'datetime')"
-                                   required="column_type in ('date', 'datetime')"/>
+                                   invisible="chart_type not in ('bar', 'line', 'area', 'radar', 'pivot', 'heatmap') or column_type not in ('date', 'datetime')"
+                                   required="chart_type in ('bar', 'line', 'area', 'radar', 'pivot', 'heatmap') and column_type in ('date', 'datetime')"/>
                             <field name="sort_by"/>
                             <field name="row_limit"/>
-                            <field name="stacked" invisible="chart_type != 'bar' or not column_id"/>
+                            <field name="stacked" invisible="chart_type not in ('bar', 'area') or not column_id"/>
                             <field name="horizontal" invisible="chart_type != 'bar'"/>
+                            <field name="second_axis" invisible="chart_type != 'combo'"/>
+                        </group>
+                        <group string="Period" invisible="chart_type not in ('kpi', 'gauge')">
+                            <field name="period"/>
+                            <field name="date_id" domain="[('id', 'in', available_date_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="not period" required="period and chart_type in ('kpi', 'gauge')"/>
+                            <field name="higher_is_better" invisible="chart_type != 'kpi' or not period"/>
+                        </group>
+                        <group string="Dates" invisible="chart_type != 'calendar'">
+                            <field name="date_id" domain="[('id', 'in', available_date_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="0" required="chart_type == 'calendar'" string="Start Date Field"/>
+                            <field name="date_end_id" domain="[('id', 'in', available_date_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="0"/>
+                        </group>
+                        <group string="Order" invisible="chart_type != 'list'">
+                            <field name="order_id" domain="[('id', 'in', available_order_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   invisible="0"/>
+                            <field name="order_desc" invisible="not order_id"/>
+                            <field name="row_limit" string="Maximum Records"/>
                         </group>
                     </group>
-                    <group string="Filter" invisible="not model_id">
+                    <group string="Text" invisible="chart_type != 'text'">
+                        <field name="text_content" nolabel="1" colspan="2" placeholder="Explain the numbers, or add a heading or a note"/>
+                    </group>
+                    <group string="Columns" invisible="chart_type != 'list' or not model_id">
+                        <field name="field_ids" nolabel="1" colspan="2">
+                            <tree editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="field_id" domain="[('id', 'in', parent.available_list_ids)]"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                            </tree>
+                        </field>
+                    </group>
+                    <group string="Filter" invisible="not model_id or chart_type == 'text'">
                         <field name="domain" nolabel="1" colspan="2" widget="domain" options="{'model': 'model_name'}"/>
                     </group>
                     <separator string="Preview"/>

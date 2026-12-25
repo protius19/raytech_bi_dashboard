@@ -13,12 +13,14 @@ import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog
 import { BiWidgetView } from "../widget_view/widget_view";
 
 const WIDTHS = [
+    ["3", _t("One quarter")],
     ["4", _t("One third")],
     ["6", _t("Half")],
     ["8", _t("Two thirds")],
     ["12", _t("Full width")],
 ];
 const HEIGHTS = [
+    ["tiny", _t("Very low")],
     ["small", _t("Low")],
     ["medium", _t("Medium")],
     ["large", _t("High")],
@@ -55,7 +57,17 @@ export class BiWidgetCard extends Component {
     }
 
     get canToggle() {
-        return this.state.data && !this.state.data.error && this.state.data.chart_type !== "pivot";
+        const { data } = this.state;
+        return Boolean(data?.rows) && !["pivot", "heatmap"].includes(data.chart_type);
+    }
+
+    get subtitle() {
+        const { data } = this.state;
+        return data ? [...(data.measures || []).map((measure) => measure.label), data.row_label].filter(Boolean).join(" · ") : "";
+    }
+
+    fetchEvents(dateFrom, dateTo) {
+        return this.orm.silent.call("raytech.bi.widget", "get_events", [[this.props.line.widget_id], dateFrom, dateTo]);
     }
 
     async load() {

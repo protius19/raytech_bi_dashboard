@@ -46,9 +46,7 @@
                 <i t-if="props.editing" class="o_bi_handle fa fa-arrows mt-1" title="Drag to move"/>
                 <div class="flex-grow-1 overflow-hidden">
                     <h2 class="fs-5 mb-0 text-truncate" t-esc="props.line.name" t-att-title="props.line.name"/>
-                    <small t-if="state.data and !state.data.error" class="text-muted d-block text-truncate">
-                        <t t-esc="state.data.measure_label"/> · <t t-esc="state.data.row_label"/>
-                    </small>
+                    <small t-if="subtitle" class="text-muted d-block text-truncate" t-esc="subtitle" t-att-title="subtitle"/>
                 </div>
                 <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin text-muted mt-1"/>
                 <t t-if="props.editing">
@@ -79,7 +77,8 @@
                 </t>
             </header>
             <div class="o_bi_card_body">
-                <BiWidgetView t-if="state.data" data="state.data" showTable="state.showTable"/>
+                <BiWidgetView t-if="state.data" data="state.data" showTable="state.showTable"
+                    fetchEvents.bind="fetchEvents"/>
             </div>
         </section>
     </t>

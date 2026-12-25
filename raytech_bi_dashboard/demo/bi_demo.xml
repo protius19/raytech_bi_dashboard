@@ -25,6 +25,20 @@
         <field name="access_type">all</field>
         <field name="user_id" ref="base.user_admin"/>
     </record>
+    <record id="demo_widget_total" model="raytech.bi.widget">
+        <field name="name">Contacts</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="chart_type">kpi</field>
+        <field name="access_type">all</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="demo_widget_note" model="raytech.bi.widget">
+        <field name="name">About this dashboard</field>
+        <field name="chart_type">text</field>
+        <field name="text_content">These widgets count the contacts in this database. Click a number or a bar to open the records behind it.</field>
+        <field name="access_type">all</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
     <record id="demo_dashboard" model="raytech.bi.dashboard">
         <field name="name">Contacts overview</field>
         <field name="description">Example dashboard made from demo data</field>
@@ -32,6 +46,8 @@
             (0, 0, {'widget_id': ref('demo_widget_country'), 'width': '8', 'sequence': 1}),
             (0, 0, {'widget_id': ref('demo_widget_kind'), 'width': '4', 'sequence': 2}),
             (0, 0, {'widget_id': ref('demo_widget_pivot'), 'width': '12', 'sequence': 3}),
+            (0, 0, {'widget_id': ref('demo_widget_total'), 'width': '4', 'height': 'tiny', 'sequence': 4}),
+            (0, 0, {'widget_id': ref('demo_widget_note'), 'width': '8', 'height': 'tiny', 'sequence': 5}),
         ]"/>
     </record>
 </odoo>

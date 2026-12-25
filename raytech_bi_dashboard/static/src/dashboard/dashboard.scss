@@ -12,13 +12,20 @@
     grid-column: span 12;
 
     @include media-breakpoint-up(lg) {
-        @each $width in (4, 6, 8, 12) {
+        @each $width in (3, 4, 6, 8, 12) {
             &.o_bi_width_#{$width} {
                 grid-column: span $width;
             }
         }
     }
 
+    &.o_bi_height_tiny {
+        height: 180px;
+
+        .o_bi_gauge_value {
+            font-size: 1rem;
+        }
+    }
     &.o_bi_height_small {
         height: 280px;
     }

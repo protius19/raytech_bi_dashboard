@@ -15,7 +15,7 @@ class TestData(BiCommon):
         data = self.make().get_data()
         self.assertEqual(self.rows(data), [("Indonesia", 2), ("Singapore", 1), ("None", 1)])
         self.assertEqual(data["grand_total"], 4)
-        self.assertTrue(data["is_integer"])
+        self.assertTrue(data["measures"][0]["is_integer"])
 
     def test_sum_and_order(self):
         self.assertEqual(self.rows(self.make(**self.lat()).get_data()),

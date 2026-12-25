@@ -141,6 +141,7 @@ class BiDashboard(models.Model):
                 "id": line.id,
                 "widget_id": line.widget_id.id,
                 "name": line.widget_id.name,
+                "chart_type": line.widget_id.chart_type,
                 "width": line.width,
                 "height": line.height,
             } for line in lines],
@@ -157,9 +158,9 @@ class BiDashboardLine(models.Model):
     widget_id = fields.Many2one("raytech.bi.widget", required=True, ondelete="cascade", index=True)
     sequence = fields.Integer(default=100)
     width = fields.Selection(
-        [("4", "One third"), ("6", "Half"), ("8", "Two thirds"), ("12", "Full width")], default="6", required=True)
+        [("3", "One quarter"), ("4", "One third"), ("6", "Half"), ("8", "Two thirds"), ("12", "Full width")], default="6", required=True)
     height = fields.Selection(
-        [("small", "Low"), ("medium", "Medium"), ("large", "High")], default="medium", required=True)
+        [("tiny", "Very low"), ("small", "Low"), ("medium", "Medium"), ("large", "High")], default="medium", required=True)
 
     _sql_constraints = [
         ("widget_once", "UNIQUE(dashboard_id, widget_id)", "This widget is already on the dashboard."),
